@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>История — НКТИ (г. Нижнекамск)</title>
+
+  <!-- Шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmbg: '#F7F5F0',
+            warmcard: '#FFFFFF',
+            warmborder: '#E5E0D5',
+            navy: '#1B2A4A',
+            'navy-dark': '#121E36',
+            graphite: '#2B3445',
+            accent: '#2563EB',
+            'accent-dark': '#1D4ED8',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #1E293B;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+
+    /* Аккуратный скроллбар */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFECE4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== ШАПКА ==================== -->
+  <header class="sticky top-0 z-30 bg-navy text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Название портала -->
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left focus:outline-none group">
+        <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-white/20 transition">
+          <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight tracking-tight">История — НКТИ</h1>
+          <p class="text-xs text-slate-300">г. Нижнекамск</p>
+        </div>
+      </button>
+
+      <!-- Переключатель режимов -->
+      <nav class="flex bg-navy-dark/80 p-1 rounded-xl border border-white/10 w-full sm:w-auto">
+        <button id="modeStudentBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2">
+          Для старост
+        </button>
+        <button id="modeTeacherBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2">
+          Кабинет преподавателя
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== БАННЕР ОШИБКИ FIRESTORE ==================== -->
+  <div id="firestoreErrorBanner" class="hidden max-w-5xl w-full mx-auto px-4 pt-4">
+    <div class="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-4 flex items-start gap-3 shadow-sm">
+      <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+      </svg>
+      <div class="text-sm">
+        <p class="font-bold mb-0.5">Ошибка доступа к базе данных</p>
+        <p id="firestoreErrorText" class="text-red-700"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- Индикатор загрузки -->
+    <div id="globalLoader" class="py-20 flex flex-col items-center justify-center text-center">
+      <div class="w-11 h-11 border-4 border-slate-300 border-t-navy rounded-full animate-spin mb-3"></div>
+      <p class="text-slate-600 text-sm font-medium">Загрузка данных портала...</p>
+    </div>
+
+    <!-- ==================== РЕЖИМ ДЛЯ СТАРОСТ ==================== -->
+    <section id="studentView" class="hidden animate-fade-in">
+
+      <!-- Экран 1: Список групп -->
+      <div id="studentGroupsScreen">
+        <div class="bg-white rounded-2xl border border-warmborder p-5 sm:p-6 mb-5 shadow-sm">
+          <h2 class="text-xl sm:text-2xl font-bold text-navy mb-1">Выберите учебную группу</h2>
+          <p class="text-sm text-slate-600 mb-4">
+            Откройте свою группу, чтобы увидеть актуальные темы по истории и скачать фотографии заданий.
+          </p>
+          <div class="relative">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="studentGroupSearch" type="text" placeholder="Поиск группы (например, 101)..." class="w-full pl-11 pr-4 py-3 rounded-xl bg-warmbg border border-warmborder text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition" />
+          </div>
+        </div>
+
+        <!-- Пустое состояние -->
+        <div id="studentEmptyGroups" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+          <p class="font-bold text-navy text-lg mb-1">Группы пока не добавлены</p>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">
+            Преподаватель может добавить учебные группы и задания в разделе «Кабинет преподавателя».
+          </p>
+        </div>
+
+        <!-- Сетка групп -->
+        <div id="studentGroupsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Экран 2: Темы выбранной группы -->
+      <div id="studentTopicsScreen" class="hidden animate-fade-in">
+        <!-- Верхняя панель -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <button id="backToGroupsBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-warmborder text-navy text-sm font-semibold hover:bg-slate-50 transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Назад к группам
+          </button>
+
+          <button id="copyGroupLinkBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy-dark transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            Скопировать ссылку на группу
+          </button>
+        </div>
+
+        <!-- Заголовок группы -->
+        <div class="bg-white rounded-2xl border border-warmborder p-5 mb-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Учебная группа</span>
+            <h2 id="selectedGroupTitle" class="text-2xl font-bold text-navy"></h2>
+          </div>
+          <span id="selectedGroupCount" class="self-start sm:self-center px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold"></span>
+        </div>
+
+        <!-- Список тем -->
+        <div id="studentTopicsList" class="space-y-4"></div>
+
+        <!-- Если тем нет -->
+        <div id="studentEmptyTopics" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+          <p class="font-bold text-navy mb-1">Для этой группы тем пока нет</p>
+          <p class="text-sm text-slate-500">Как только преподаватель загрузит задание, оно сразу появится здесь.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== КАБИНЕТ ПРЕПОДАВАТЕЛЯ ==================== -->
+    <section id="teacherView" class="hidden animate-fade-in">
+      <!-- Шапка кабинета -->
+      <div class="bg-graphite text-white rounded-2xl p-5 mb-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Управление порталом</p>
+          <h2 class="text-xl font-bold">Кабинет преподавателя</h2>
+        </div>
+        <button id="teacherLogoutBtn" type="button" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white/10 hover:bg-red-500/30 text-sm font-semibold transition border border-white/10">
+          Выйти
+        </button>
+      </div>
+
+      <!-- Вкладки -->
+      <div class="flex gap-2 overflow-x-auto pb-2 mb-5">
+        <button data-tab="add" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          + Добавить задание
+        </button>
+        <button data-tab="groups" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          Группы <span id="tabGroupsBadge" class="ml-1 px-2 py-0.5 rounded-full text-xs">0</span>
+        </button>
+        <button data-tab="topics" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          Все темы <span id="tabTopicsBadge" class="ml-1 px-2 py-0.5 rounded-full text-xs">0</span>
+        </button>
+        <button data-tab="settings" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          Настройки
+        </button>
+      </div>
+
+      <!-- ВКЛАДКА 1: ДОБАВИТЬ / РЕДАКТИРОВАТЬ ЗАДАНИЕ -->
+      <div id="tabAdd" class="bg-white rounded-2xl border border-warmborder p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="topicFormHeading" class="text-lg font-bold text-navy">Новое задание</h3>
+          <button id="cancelEditTopicBtn" type="button" class="hidden text-xs font-semibold text-red-600 hover:underline">
+            Отменить редактирование
+          </button>
+        </div>
+
+        <form id="topicForm" class="space-y-4">
+          <input id="editTopicId" type="hidden" />
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Название темы *</label>
+            <input id="topicTitleInput" type="text" required placeholder="Например: Реформы Петра I" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Комментарий или срок сдачи (необязательно)</label>
+            <textarea id="topicDescInput" rows="2" placeholder="Например: Сдать до пятницы, ответить на вопросы 1–3 в тетради" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy resize-y"></textarea>
+          </div>
+
+          <!-- Выбор групп -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-sm font-semibold text-slate-700">Для каких групп *</label>
+              <button id="selectAllGroupsBtn" type="button" class="text-xs font-semibold text-accent hover:underline">
+                Выбрать все
+              </button>
+            </div>
+            <div id="topicGroupsCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 rounded-xl bg-warmbg border border-warmborder max-h-44 overflow-y-auto"></div>
+            <p id="topicGroupsEmptyWarn" class="hidden text-xs text-amber-700 mt-1.5">
+              Сначала добавьте хотя бы одну группу во вкладке «Группы».
+            </p>
+            <p id="topicGroupsError" class="hidden text-xs text-red-600 mt-1.5">
+              Выберите хотя бы одну группу.
+            </p>
+          </div>
+
+          <!-- Загрузка фото -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Фотография задания</label>
+            <label for="topicPhotoInput" class="flex flex-col items-center justify-center p-5 rounded-xl border-2 border-dashed border-slate-300 bg-warmbg hover:border-navy cursor-pointer transition text-center">
+              <svg class="w-8 h-8 text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span class="text-sm font-semibold text-navy">Нажмите, чтобы выбрать фото или снять на камеру</span>
+              <span class="text-xs text-slate-500 mt-1">Автоматическое сжатие до 750 КБ для быстрой загрузки</span>
+              <input id="topicPhotoInput" type="file" accept="image/*" class="hidden" />
+            </label>
+
+            <!-- Индикатор сжатия -->
+            <div id="photoCompressSpinner" class="hidden mt-3 flex items-center gap-2 text-xs font-semibold text-navy">
+              <div class="w-4 h-4 border-2 border-slate-300 border-t-navy rounded-full animate-spin"></div>
+              <span>Сжимаем фото...</span>
+            </div>
+
+            <!-- Превью выбранного фото -->
+            <div id="photoPreviewBox" class="hidden mt-3 relative inline-block">
+              <img id="photoPreviewImg" src="" alt="Превью задания" class="max-h-56 rounded-xl border border-warmborder shadow-sm" />
+              <p id="photoSizeLabel" class="text-xs text-slate-500 mt-1.5"></p>
+              <button id="removePhotoBtn" type="button" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 hover:bg-red-600 text-white font-bold flex items-center justify-center transition" title="Убрать фото">
+                ×
+              </button>
+            </div>
+          </div>
+
+          <button id="saveTopicBtn" type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition shadow-sm">
+            Опубликовать задание
+          </button>
+        </form>
+      </div>
+
+      <!-- ВКЛАДКА 2: ГРУППЫ -->
+      <div id="tabGroups" class="hidden space-y-4">
+        <form id="addGroupForm" class="bg-white rounded-2xl border border-warmborder p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row gap-3">
+          <input id="newGroupNameInput" type="text" required placeholder="Название новой группы (например: Группа 101)" class="flex-1 px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
+          <button type="submit" class="px-6 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition shrink-0">
+            Добавить группу
+          </button>
+        </form>
+
+        <div id="teacherGroupsList" class="space-y-3"></div>
+        <div id="teacherEmptyGroups" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+          Список групп пуст. Добавьте первую группу выше.
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 3: ВСЕ ТЕМЫ -->
+      <div id="tabTopics" class="hidden space-y-3">
+        <div id="teacherTopicsList" class="space-y-3"></div>
+        <div id="teacherEmptyTopics" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+          Задания ещё не добавлены.
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 4: НАСТРОЙКИ -->
+      <div id="tabSettings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Смена пароля -->
+        <div class="bg-white rounded-2xl border border-warmborder p-5 shadow-sm">
+          <h3 class="font-bold text-navy text-base mb-1">Пароль кабинета преподавателя</h3>
+          <p class="text-xs text-slate-500 mb-4">Новый пароль сохранится в базе данных Firebase.</p>
+          <form id="changePasswordForm" class="space-y-3">
+            <input id="newPasswordInput" type="text" required minlength="3" maxlength="24" placeholder="Введите новый пароль" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold transition">
+              Сохранить пароль
+            </button>
+          </form>
+        </div>
+
+        <!-- Демо-данные -->
+        <div class="bg-white rounded-2xl border border-warmborder p-5 shadow-sm">
+          <h3 class="font-bold text-navy text-base mb-1">Загрузить демо-данные</h3>
+          <p class="text-xs text-slate-500 mb-4">
+            Создаст 3 группы (101, 204, 312) и 3 примера тем по истории России с готовыми карточками-заданиями, чтобы сразу показать работающий сайт.
+          </p>
+          <button id="loadDemoBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300 text-sm font-semibold transition">
+            Загрузить демо-данные
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ПОДВАЛ ==================== -->
+  <footer class="border-t border-warmborder bg-white/70 py-4 mt-8">
+    <div class="max-w-5xl mx-auto px-4 text-center text-xs text-slate-500">
+      Учебный портал по истории • НКТИ (г. Нижнекамск)
+    </div>
+  </footer>
+
+  <!-- ==================== МОДАЛКА ВХОДА ПРЕПОДАВАТЕЛЯ ==================== -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-warmborder animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold text-lg text-navy">Вход в кабинет</h3>
+        <button id="closeLoginModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Пароль преподавателя</label>
+          <input id="loginPasswordInput" type="password" required placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-center text-lg tracking-widest font-bold focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
+          <p id="loginError" class="hidden text-xs text-red-600 font-medium mt-1.5">Неверный пароль</p>
+          <p id="defaultPasswordHint" class="hidden text-xs text-slate-600 mt-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            Пароль по умолчанию: <strong class="text-navy">1234</strong>
+          </p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition">
+          Войти
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛКА ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-warmborder animate-fade-in">
+      <h3 id="confirmTitle" class="font-bold text-lg text-navy mb-2">Подтверждение</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Отмена</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО (ЛАЙТБОКС) ==================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/92 flex flex-col">
+    <!-- Верхняя панель -->
+    <div class="flex items-center justify-between gap-2 px-4 py-3 bg-black/50 text-white border-b border-white/10">
+      <p id="lightboxTitle" class="text-sm font-semibold truncate"></p>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="zoomOutBtn" type="button" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-lg flex items-center justify-center" title="Уменьшить">−</button>
+        <span id="zoomPercent" class="text-xs font-semibold w-10 text-center">100%</span>
+        <button id="zoomInBtn" type="button" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-lg flex items-center justify-center" title="Приблизить">+</button>
+        <a id="lightboxDownloadBtn" href="#" download="zadanie.jpg" class="px-3 py-2 rounded-lg bg-accent hover:bg-accent-dark text-xs font-semibold transition">
+          Скачать фото
+        </a>
+        <button id="closeLightboxBtn" type="button" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center" title="Закрыть">✕</button>
+      </div>
+    </div>
+
+    <!-- Область картинки -->
+    <div class="flex-1 overflow-auto flex items-center justify-center p-4">
+      <img id="lightboxImg" src="" alt="Фото задания" class="max-h-full max-w-full object-contain rounded-lg transition-transform duration-150 origin-center" />
+    </div>
+  </div>
+
+  <!-- ==================== ТОСТ-УВЕДОМЛЕНИЯ ==================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== СКРИПТ (FIREBASE v10.12.2 + ЛОГИКА) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Прямая конфигурация Firebase пользователя (без __firebase_config)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBHLg7KQ-NDbV6mDLolQ3TE05LveY-Uf5Y",
+      authDomain: "college-75aa7.firebaseapp.com",
+      projectId: "college-75aa7",
+      storageBucket: "college-75aa7.firebasestorage.app",
+      messagingSenderId: "933503858869",
+      appId: "1:933503858869:web:9609614324be05f6e826fc"
+    };
+
+    // Инициализация Firebase и Firestore (без Authentication)
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Корневые коллекции Firestore
+    const groupsCol = collection(db, "groups");
+    const topicsCol = collection(db, "topics");
+    const teacherSettingsDoc = doc(db, "settings", "teacher");
+
+    // Состояние приложения
+    const state = {
+      mode: "student", // 'student' | 'teacher'
+      teacherAuth: false,
+      teacherTab: "add", // 'add' | 'groups' | 'topics' | 'settings'
+      teacherPassword: "1234",
+      selectedGroupId: null,
+      groups: [],
+      topics: [],
+      draftImageBase64: "",
+      lightboxZoom: 1,
+      confirmCallback: null,
+    };
+
+    // ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatDate(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      return d.toLocaleDateString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const bg =
+        type === "error"
+          ? "bg-red-700 text-white"
+          : type === "info"
+          ? "bg-accent text-white"
+          : "bg-navy text-white";
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-in max-w-sm sm:ml-auto ${bg}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.2s";
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+    }
+
+    function showFirestoreError(err) {
+      console.error("Firestore error:", err);
+      const banner = document.getElementById("firestoreErrorBanner");
+      const text = document.getElementById("firestoreErrorText");
+      if (err && err.code === "permission-denied") {
+        text.textContent =
+          "Нет прав на чтение или запись (permission-denied). Проверьте вкладку Rules в Firebase Firestore — возможно, истёк срок тестового режима.";
+      } else {
+        text.textContent =
+          "Не удалось связаться с базой данных Firebase. Проверьте подключение к интернету и настройки Firestore.";
+      }
+      banner.classList.remove("hidden");
+    }
+
+    function copyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Ссылка скопирована! Отправьте её старосте.");
+      } catch {
+        showToast("Не удалось скопировать ссылку", "error");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      state.confirmCallback = onOk;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    /**
+     * Сжатие изображения через Canvas API:
+     * - длинная сторона до 1200px
+     * - JPEG качество 0.72 с адаптивным снижением, чтобы base64 был < 750 КБ
+     */
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSide = 1200;
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width >= height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            let quality = 0.72;
+            let dataUrl = canvas.toDataURL("image/jpeg", quality);
+            const maxBytes = 750 * 1024;
+
+            // Адаптивно снижаем качество, если размер больше 750 КБ
+            while (dataUrl.length > maxBytes && quality > 0.25) {
+              quality = Math.max(0.25, quality - 0.1);
+              dataUrl = canvas.toDataURL("image/jpeg", quality);
+            }
+
+            const sizeKb = Math.round((dataUrl.length * 3) / 4 / 1024);
+            resolve({ dataUrl, sizeKb });
+          };
+          img.onerror = () => reject(new Error("Ошибка чтения картинки"));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error("Ошибка загрузки файла"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /** Генерация аккуратной демо-карточки задания на Canvas */
+    function generateDemoCard(title, tasks) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 800;
+      canvas.height = 980;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#FAF8F3";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#1B2A4A";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+
+      ctx.fillStyle = "#1B2A4A";
+      ctx.font = "bold 22px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("НКТИ (г. Нижнекамск) • ИСТОРИЯ РОССИИ", canvas.width / 2, 85);
+
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(70, 112);
+      ctx.lineTo(canvas.width - 70, 112);
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 28px Inter, sans-serif";
+      let y = 170;
+      wrapLines(ctx, title, 660).forEach((line) => {
+        ctx.fillText(line, 70, y);
+        y += 38;
+      });
+
+      y += 25;
+      ctx.fillStyle = "#2563EB";
+      ctx.font = "bold 20px Inter, sans-serif";
+      ctx.fillText("Задания к теме:", 70, y);
+      y += 40;
+
+      ctx.fillStyle = "#1E293B";
+      ctx.font = "20px Inter, sans-serif";
+      tasks.forEach((task, i) => {
+        wrapLines(ctx, `${i + 1}. ${task}`, 650).forEach((line) => {
+          ctx.fillText(line, 75, y);
+          y += 32;
+        });
+        y += 18;
+      });
+
+      ctx.fillStyle = "#64748B";
+      ctx.font = "italic 16px Inter, sans-serif";
+      ctx.fillText("Выполнить письменно в тетради к следующему занятию.", 70, 910);
+
+      return canvas.toDataURL("image/jpeg", 0.72);
+    }
+
+    function wrapLines(ctx, text, maxWidth) {
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+      words.forEach((w) => {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    // ==================== ПОДПИСКА НА FIRESTORE ====================
+
+    function startRealtimeSync() {
+      let groupsReady = false;
+      let topicsReady = false;
+
+      const checkReady = () => {
+        if (groupsReady && topicsReady) {
+          document.getElementById("globalLoader").classList.add("hidden");
+          renderApp();
+        }
+      };
+
+      // Группы
+      onSnapshot(
+        groupsCol,
+        (snap) => {
+          state.groups = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ru"));
+          groupsReady = true;
+          checkReady();
+          renderApp();
+        },
+        (err) => {
+          groupsReady = true;
+          checkReady();
+          showFirestoreError(err);
+        }
+      );
+
+      // Темы (от новых к старым)
+      onSnapshot(
+        topicsCol,
+        (snap) => {
+          state.topics = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          topicsReady = true;
+          checkReady();
+          renderApp();
+        },
+        (err) => {
+          topicsReady = true;
+          checkReady();
+          showFirestoreError(err);
+        }
+      );
+
+      // Пароль преподавателя
+      onSnapshot(
+        teacherSettingsDoc,
+        (docSnap) => {
+          if (docSnap.exists() && docSnap.data().password) {
+            state.teacherPassword = String(docSnap.data().password);
+          } else {
+            state.teacherPassword = "1234";
+          }
+        },
+        (err) => console.warn("Не удалось прочитать настройки пароля:", err)
+      );
+
+      // Читаем ?group=GROUP_ID из адресной строки
+      const params = new URLSearchParams(window.location.search);
+      const groupParam = params.get("group");
+      if (groupParam) {
+        state.selectedGroupId = groupParam;
+      }
+    }
+
+    // ==================== РЕНДЕРИНГ ====================
+
+    function renderApp() {
+      const studentBtn = document.getElementById("modeStudentBtn");
+      const teacherBtn = document.getElementById("modeTeacherBtn");
+
+      if (state.mode === "student") {
+        studentBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-navy shadow-sm";
+        teacherBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white";
+        document.getElementById("studentView").classList.remove("hidden");
+        document.getElementById("teacherView").classList.add("hidden");
+        renderStudentView();
+      } else {
+        teacherBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-navy shadow-sm";
+        studentBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white";
+        document.getElementById("studentView").classList.add("hidden");
+        document.getElementById("teacherView").classList.remove("hidden");
+        renderTeacherView();
+      }
+    }
+
+    // ---------- РЕЖИМ ДЛЯ СТАРОСТ ----------
+    function renderStudentView() {
+      const group = state.groups.find((g) => g.id === state.selectedGroupId);
+      if (group) {
+        document.getElementById("studentGroupsScreen").classList.add("hidden");
+        document.getElementById("studentTopicsScreen").classList.remove("hidden");
+        renderStudentGroupTopics(group);
+      } else {
+        document.getElementById("studentGroupsScreen").classList.remove("hidden");
+        document.getElementById("studentTopicsScreen").classList.add("hidden");
+        renderStudentGroupsGrid();
+      }
+    }
+
+    function renderStudentGroupsGrid() {
+      const q = (document.getElementById("studentGroupSearch").value || "").trim().toLowerCase();
+      const grid = document.getElementById("studentGroupsGrid");
+      const empty = document.getElementById("studentEmptyGroups");
+
+      if (state.groups.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      const filtered = state.groups.filter((g) => (g.name || "").toLowerCase().includes(q));
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-warmborder p-6 text-center text-sm text-slate-500">Группа «${escapeHtml(q)}» не найдена</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((g) => {
+          const count = state.topics.filter((t) => Array.isArray(t.groupIds) && t.groupIds.includes(g.id)).length;
+          return `
+            <button type="button" data-open-group="${g.id}" class="text-left bg-white rounded-2xl border border-warmborder p-5 shadow-sm hover:border-navy hover:shadow-md transition flex items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-bold text-navy">${escapeHtml(g.name)}</h3>
+                <p class="text-xs text-slate-500 mt-1">Тем с заданиями: ${count}</p>
+              </div>
+              <span class="w-9 h-9 rounded-xl bg-warmbg flex items-center justify-center text-navy shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </span>
+            </button>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll("[data-open-group]").forEach((btn) => {
+        btn.addEventListener("click", () => selectGroup(btn.getAttribute("data-open-group")));
+      });
+    }
+
+    function selectGroup(groupId) {
+      state.selectedGroupId = groupId;
+      const url = new URL(window.location.href);
+      if (groupId) url.searchParams.set("group", groupId);
+      else url.searchParams.delete("group");
+      window.history.replaceState({}, "", url.toString());
+      renderStudentView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderStudentGroupTopics(group) {
+      document.getElementById("selectedGroupTitle").textContent = group.name;
+      const topics = state.topics.filter((t) => Array.isArray(t.groupIds) && t.groupIds.includes(group.id));
+      document.getElementById("selectedGroupCount").textContent = `Тем: ${topics.length}`;
+
+      const list = document.getElementById("studentTopicsList");
+      const empty = document.getElementById("studentEmptyTopics");
+
+      if (topics.length === 0) {
+        list.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      list.innerHTML = topics
+        .map(
+          (t) => `
+          <article class="bg-white rounded-2xl border border-warmborder p-5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold text-slate-500 bg-warmbg px-2.5 py-1 rounded-lg border border-warmborder">
+                ${formatDate(t.createdAt)}
+              </span>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">${escapeHtml(t.title)}</h3>
+            ${
+              t.description
+                ? `<p class="text-sm text-slate-700 bg-warmbg rounded-xl p-3.5 border border-warmborder mb-4 whitespace-pre-line">${escapeHtml(t.description)}</p>`
+                : ""
+            }
+            ${
+              t.imageBase64
+                ? `<div class="mt-2">
+                    <button type="button" data-view-photo="${t.id}" class="block w-full sm:max-w-md rounded-xl overflow-hidden border border-warmborder bg-slate-100 group focus:outline-none">
+                      <img src="${t.imageBase64}" alt="Фото задания" class="w-full max-h-80 object-cover group-hover:scale-[1.02] transition duration-200" />
+                    </button>
+                    <div class="flex flex-wrap items-center gap-3 mt-3">
+                      <button type="button" data-view-photo="${t.id}" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-semibold hover:bg-navy-dark transition">
+                        Открыть на весь экран
+                      </button>
+                      <a href="${t.imageBase64}" download="zadanie_${t.id.slice(0, 6)}.jpg" class="px-4 py-2 rounded-xl bg-slate-100 text-navy text-xs font-semibold hover:bg-slate-200 transition">
+                        Скачать фото
+                      </a>
+                    </div>
+                  </div>`
+                : `<p class="text-xs text-slate-400 italic">Фото задания не прикреплено</p>`
+            }
+          </article>
+        `
+        )
+        .join("");
+
+      list.querySelectorAll("[data-view-photo]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const topic = state.topics.find((x) => x.id === btn.getAttribute("data-view-photo"));
+          if (topic && topic.imageBase64) {
+            openLightbox(topic.imageBase64, topic.title);
+          }
+        });
+      });
+    }
+
+    // ---------- КАБИНЕТ ПРЕПОДАВАТЕЛЯ ----------
+    function renderTeacherView() {
+      document.getElementById("tabGroupsBadge").textContent = state.groups.length;
+      document.getElementById("tabTopicsBadge").textContent = state.topics.length;
+
+      document.querySelectorAll(".teacher-tab").forEach((btn) => {
+        const active = btn.getAttribute("data-tab") === state.teacherTab;
+        btn.className = `teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition ${
+          active
+            ? "bg-navy text-white shadow-sm"
+            : "bg-white text-slate-600 border border-warmborder hover:text-navy"
+        }`;
+      });
+
+      document.getElementById("tabAdd").classList.toggle("hidden", state.teacherTab !== "add");
+      document.getElementById("tabGroups").classList.toggle("hidden", state.teacherTab !== "groups");
+      document.getElementById("tabTopics").classList.toggle("hidden", state.teacherTab !== "topics");
+      document.getElementById("tabSettings").classList.toggle("hidden", state.teacherTab !== "settings");
+
+      renderTopicFormGroups();
+      renderTeacherGroups();
+      renderTeacherTopics();
+    }
+
+    function renderTopicFormGroups(preselectedIds = null) {
+      const box = document.getElementById("topicGroupsCheckboxes");
+      const warn = document.getElementById("topicGroupsEmptyWarn");
+
+      // Сохраняем текущие отмеченные чекбоксы, если не переданы новые
+      const currentChecked =
+        preselectedIds ||
+        Array.from(box.querySelectorAll("input:checked")).map((cb) => cb.value);
+
+      if (state.groups.length === 0) {
+        box.innerHTML = "";
+        warn.classList.remove("hidden");
+        return;
+      }
+      warn.classList.add("hidden");
+
+      box.innerHTML = state.groups
+        .map(
+          (g) => `
+          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-warmborder cursor-pointer hover:border-navy text-sm">
+            <input type="checkbox" value="${g.id}" ${currentChecked.includes(g.id) ? "checked" : ""} class="group-cb accent-navy w-4 h-4 rounded" />
+            <span class="truncate font-medium text-slate-800">${escapeHtml(g.name)}</span>
+          </label>
+        `
+        )
+        .join("");
+    }
+
+    function renderTeacherGroups() {
+      const list = document.getElementById("teacherGroupsList");
+      const empty = document.getElementById("teacherEmptyGroups");
+
+      if (state.groups.length === 0) {
+        list.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      list.innerHTML = state.groups
+        .map((g) => {
+          const count = state.topics.filter((t) => Array.isArray(t.groupIds) && t.groupIds.includes(g.id)).length;
+          return `
+            <div class="bg-white rounded-2xl border border-warmborder p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h4 class="font-bold text-navy text-base">${escapeHtml(g.name)}</h4>
+                <p class="text-xs text-slate-500">Заданий: ${count}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-copy-link="${g.id}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-semibold transition">
+                  Скопировать ссылку для старосты
+                </button>
+                <button type="button" data-del-group="${g.id}" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
+                  Удалить
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      list.querySelectorAll("[data-copy-link]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const url = new URL(window.location.href);
+          url.searchParams.set("group", btn.getAttribute("data-copy-link"));
+          copyText(url.toString());
+        });
+      });
+
+      list.querySelectorAll("[data-del-group]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-del-group");
+          const g = state.groups.find((x) => x.id === id);
+          openConfirm("Удалить группу?", `Группа «${g?.name || ""}» будет удалена.`, async () => {
+            try {
+              await deleteDoc(doc(db, "groups", id));
+              if (state.selectedGroupId === id) state.selectedGroupId = null;
+              showToast("Группа удалена");
+            } catch (err) {
+              showFirestoreError(err);
+            }
+          });
+        });
+      });
+    }
+
+    function renderTeacherTopics() {
+      const list = document.getElementById("teacherTopicsList");
+      const empty = document.getElementById("teacherEmptyTopics");
+
+      if (state.topics.length === 0) {
+        list.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      list.innerHTML = state.topics
+        .map((t) => {
+          const groupNames = (t.groupIds || [])
+            .map((id) => state.groups.find((g) => g.id === id)?.name)
+            .filter(Boolean);
+
+          return `
+            <div class="bg-white rounded-2xl border border-warmborder p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3 min-w-0">
+                ${
+                  t.imageBase64
+                    ? `<img src="${t.imageBase64}" alt="" class="w-16 h-16 rounded-xl object-cover border border-warmborder shrink-0" />`
+                    : `<div class="w-16 h-16 rounded-xl bg-warmbg border border-warmborder flex items-center justify-center text-[11px] text-slate-400 shrink-0">Нет фото</div>`
+                }
+                <div class="min-w-0">
+                  <p class="text-xs text-slate-400">${formatDate(t.createdAt)}</p>
+                  <h4 class="font-bold text-navy text-base truncate">${escapeHtml(t.title)}</h4>
+                  <div class="flex flex-wrap gap-1.5 mt-1.5">
+                    ${
+                      groupNames.length > 0
+                        ? groupNames
+                            .map((n) => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${escapeHtml(n)}</span>`)
+                            .join("")
+                        : `<span class="text-xs text-red-500">Без группы</span>`
+                    }
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-2 shrink-0 self-end sm:self-center">
+                <button type="button" data-edit-topic="${t.id}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-semibold transition">
+                  Редактировать
+                </button>
+                <button type="button" data-del-topic="${t.id}" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
+                  Удалить
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      list.querySelectorAll("[data-edit-topic]").forEach((btn) => {
+        btn.addEventListener("click", () => startEditTopic(btn.getAttribute("data-edit-topic")));
+      });
+
+      list.querySelectorAll("[data-del-topic]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-del-topic");
+          const t = state.topics.find((x) => x.id === id);
+          openConfirm("Удалить тему?", `Тема «${t?.title || ""}» будет удалена безвозвратно.`, async () => {
+            try {
+              await deleteDoc(doc(db, "topics", id));
+              showToast("Тема удалена");
+            } catch (err) {
+              showFirestoreError(err);
+            }
+          });
+        });
+      });
+    }
+
+    function startEditTopic(topicId) {
+      const t = state.topics.find((x) => x.id === topicId);
+      if (!t) return;
+      state.teacherTab = "add";
+      document.getElementById("editTopicId").value = t.id;
+      document.getElementById("topicTitleInput").value = t.title || "";
+      document.getElementById("topicDescInput").value = t.description || "";
+      document.getElementById("topicFormHeading").textContent = "Редактировать задание";
+      document.getElementById("saveTopicBtn").textContent = "Сохранить изменения";
+      document.getElementById("cancelEditTopicBtn").classList.remove("hidden");
+
+      state.draftImageBase64 = t.imageBase64 || "";
+      updatePhotoPreviewUI();
+      renderTeacherView();
+      renderTopicFormGroups(t.groupIds || []);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetTopicForm() {
+      document.getElementById("topicForm").reset();
+      document.getElementById("editTopicId").value = "";
+      document.getElementById("topicFormHeading").textContent = "Новое задание";
+      document.getElementById("saveTopicBtn").textContent = "Опубликовать задание";
+      document.getElementById("cancelEditTopicBtn").classList.add("hidden");
+      document.getElementById("topicGroupsError").classList.add("hidden");
+      state.draftImageBase64 = "";
+      updatePhotoPreviewUI();
+      renderTopicFormGroups([]);
+    }
+
+    function updatePhotoPreviewUI(sizeKb = null) {
+      const box = document.getElementById("photoPreviewBox");
+      const img = document.getElementById("photoPreviewImg");
+      const label = document.getElementById("photoSizeLabel");
+      if (state.draftImageBase64) {
+        img.src = state.draftImageBase64;
+        const kb = sizeKb || Math.round((state.draftImageBase64.length * 3) / 4 / 1024);
+        label.textContent = `Размер сжатого фото: ~${kb} КБ`;
+        box.classList.remove("hidden");
+      } else {
+        img.src = "";
+        box.classList.add("hidden");
+      }
+    }
+
+    // ==================== ЛАЙТБОКС ====================
+    function openLightbox(src, title) {
+      state.lightboxZoom = 1;
+      document.getElementById("lightboxTitle").textContent = title || "Фото задания";
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightboxDownloadBtn").href = src;
+      applyLightboxZoom();
+      document.getElementById("lightboxModal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function applyLightboxZoom() {
+      document.getElementById("lightboxImg").style.transform = `scale(${state.lightboxZoom})`;
+      document.getElementById("zoomPercent").textContent = `${Math.round(state.lightboxZoom * 100)}%`;
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightboxModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // ==================== ОБРАБОТЧИКИ СОБЫТИЙ ====================
+    function bindEvents() {
+      // Главная
+      document.getElementById("brandHomeBtn").addEventListener("click", () => {
+        state.mode = "student";
+        selectGroup(null);
+        renderApp();
+      });
+
+      // Переключение режимов
+      document.getElementById("modeStudentBtn").addEventListener("click", () => {
+        state.mode = "student";
+        renderApp();
+      });
+
+      document.getElementById("modeTeacherBtn").addEventListener("click", () => {
+        if (state.teacherAuth) {
+          state.mode = "teacher";
+          renderApp();
+        } else {
+          document.getElementById("loginPasswordInput").value = "";
+          document.getElementById("loginError").classList.add("hidden");
+          document.getElementById("defaultPasswordHint").classList.toggle("hidden", state.teacherPassword !== "1234");
+          document.getElementById("loginModal").classList.remove("hidden");
+          document.getElementById("loginPasswordInput").focus();
+        }
+      });
+
+      // Вход преподавателя
+      document.getElementById("closeLoginModal").addEventListener("click", () => {
+        document.getElementById("loginModal").classList.add("hidden");
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = document.getElementById("loginPasswordInput").value.trim();
+        if (val === state.teacherPassword) {
+          state.teacherAuth = true;
+          state.mode = "teacher";
+          document.getElementById("loginModal").classList.add("hidden");
+          showToast("Вы вошли в кабинет преподавателя");
+          renderApp();
+        } else {
+          document.getElementById("loginError").classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("teacherLogoutBtn").addEventListener("click", () => {
+        state.teacherAuth = false;
+        state.mode = "student";
+        renderApp();
+      });
+
+      // Старосты: поиск, назад, ссылка
+      document.getElementById("studentGroupSearch").addEventListener("input", renderStudentGroupsGrid);
+      document.getElementById("backToGroupsBtn").addEventListener("click", () => selectGroup(null));
+      document.getElementById("copyGroupLinkBtn").addEventListener("click", () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("group", state.selectedGroupId);
+        copyText(url.toString());
+      });
+
+      // Вкладки кабинета
+      document.querySelectorAll(".teacher-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.teacherTab = btn.getAttribute("data-tab");
+          renderTeacherView();
+        });
+      });
+
+      // Выбрать все группы
+      document.getElementById("selectAllGroupsBtn").addEventListener("click", () => {
+        const checkboxes = document.querySelectorAll(".group-cb");
+        const allChecked = Array.from(checkboxes).every((cb) => cb.checked);
+        checkboxes.forEach((cb) => (cb.checked = !allChecked));
+      });
+
+      // Загрузка фото
+      document.getElementById("topicPhotoInput").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const spinner = document.getElementById("photoCompressSpinner");
+        spinner.classList.remove("hidden");
+        try {
+          const { dataUrl, sizeKb } = await compressImage(file);
+          state.draftImageBase64 = dataUrl;
+          updatePhotoPreviewUI(sizeKb);
+        } catch (err) {
+          showToast("Не удалось обработать фото", "error");
+        } finally {
+          spinner.classList.add("hidden");
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("removePhotoBtn").addEventListener("click", () => {
+        state.draftImageBase64 = "";
+        updatePhotoPreviewUI();
+      });
+
+      document.getElementById("cancelEditTopicBtn").addEventListener("click", resetTopicForm);
+
+      // Сохранение темы
+      document.getElementById("topicForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const groupIds = Array.from(document.querySelectorAll(".group-cb:checked")).map((cb) => cb.value);
+        if (groupIds.length === 0) {
+          document.getElementById("topicGroupsError").classList.remove("hidden");
+          return;
+        }
+        document.getElementById("topicGroupsError").classList.add("hidden");
+
+        const editId = document.getElementById("editTopicId").value;
+        const payload = {
+          title: document.getElementById("topicTitleInput").value.trim(),
+          description: document.getElementById("topicDescInput").value.trim(),
+          groupIds,
+          imageBase64: state.draftImageBase64 || "",
+        };
+
+        const btn = document.getElementById("saveTopicBtn");
+        btn.disabled = true;
+        btn.textContent = "Сохранение...";
+
+        try {
+          if (editId) {
+            await updateDoc(doc(db, "topics", editId), payload);
+            showToast("Задание обновлено");
+          } else {
+            payload.createdAt = Date.now();
+            await addDoc(topicsCol, payload);
+            showToast("Задание опубликовано!");
+          }
+          resetTopicForm();
+        } catch (err) {
+          showFirestoreError(err);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = document.getElementById("editTopicId").value
+            ? "Сохранить изменения"
+            : "Опубликовать задание";
+        }
+      });
+
+      // Добавление группы
+      document.getElementById("addGroupForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("newGroupNameInput");
+        const name = input.value.trim();
+        if (!name) return;
+        try {
+          await addDoc(groupsCol, { name, createdAt: Date.now() });
+          input.value = "";
+          showToast(`Группа «${name}» добавлена`);
+        } catch (err) {
+          showFirestoreError(err);
+        }
+      });
+
+      // Смена пароля
+      document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("newPasswordInput");
+        const pwd = input.value.trim();
+        if (pwd.length < 3) return;
+        try {
+          await setDoc(teacherSettingsDoc, { password: pwd }, { merge: true });
+          state.teacherPassword = pwd;
+          input.value = "";
+          showToast("Пароль успешно изменён");
+        } catch (err) {
+          showFirestoreError(err);
+        }
+      });
+
+      // Загрузка демо-данных
+      document.getElementById("loadDemoBtn").addEventListener("click", async () => {
+        showToast("Загружаем демо-данные...", "info");
+        try {
+          const now = Date.now();
+          const g1 = await addDoc(groupsCol, { name: "Группа 101", createdAt: now });
+          const g2 = await addDoc(groupsCol, { name: "Группа 204", createdAt: now + 1 });
+          const g3 = await addDoc(groupsCol, { name: "Группа 312", createdAt: now + 2 });
+
+          await addDoc(topicsCol, {
+            title: "Образование Древнерусского государства",
+            description: "Выполнить в тетради к следующему занятию. Ответить на вопросы с карточки.",
+            groupIds: [g1.id],
+            imageBase64: generateDemoCard("Образование Древнерусского государства", [
+              "Назовите основные предпосылки объединения восточных славян.",
+              "Сравните норманнскую и антинорманнскую теории.",
+              "Какое значение имело принятие христианства в 988 году?",
+            ]),
+            createdAt: now + 10,
+          });
+
+          await addDoc(topicsCol, {
+            title: "Реформы Петра I и создание Российской империи",
+            description: "Составить таблицу основных реформ (военная, административная, церковная).",
+            groupIds: [g1.id, g2.id],
+            imageBase64: generateDemoCard("Реформы Петра I (1689–1725 гг.)", [
+              "Укажите причины и итоги Северной войны.",
+              "В чём суть «Табели о рангах» 1722 года?",
+              "Как реформы повлияли на развитие промышленности России?",
+            ]),
+            createdAt: now + 20,
+          });
+
+          await addDoc(topicsCol, {
+            title: "Великая Отечественная война: коренной перелом (1942–1943)",
+            description: "Особое внимание уделить Сталинградской и Курской битвам.",
+            groupIds: [g3.id],
+            imageBase64: generateDemoCard("Коренной перелом в ВОВ (1942–1943)", [
+              "Назовите хронологические рамки и значение Сталинградской битвы.",
+              "Почему Курская битва завершила коренной перелом?",
+              "Подготовьте краткое сообщение о вкладе Татарстана в Победу.",
+            ]),
+            createdAt: now + 30,
+          });
+
+          showToast("Демо-данные загружены! Можно показывать преподавателю.");
+        } catch (err) {
+          showFirestoreError(err);
+        }
+      });
+
+      // Подтверждение удаления
+      document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+        document.getElementById("confirmModal").classList.add("hidden");
+        state.confirmCallback = null;
+      });
+      document.getElementById("confirmOkBtn").addEventListener("click", async () => {
+        document.getElementById("confirmModal").classList.add("hidden");
+        if (state.confirmCallback) {
+          await state.confirmCallback();
+          state.confirmCallback = null;
+        }
+      });
+
+      // Лайтбокс
+      document.getElementById("closeLightboxBtn").addEventListener("click", closeLightbox);
+      document.getElementById("zoomInBtn").addEventListener("click", () => {
+        state.lightboxZoom = Math.min(3, +(state.lightboxZoom + 0.35).toFixed(2));
+        applyLightboxZoom();
+      });
+      document.getElementById("zoomOutBtn").addEventListener("click", () => {
+        state.lightboxZoom = Math.max(0.6, +(state.lightboxZoom - 0.35).toFixed(2));
+        applyLightboxZoom();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !document.getElementById("lightboxModal").classList.contains("hidden")) {
+          closeLightbox();
+        }
+      });
+    }
+
+    // Старт
+    bindEvents();
+    startRealtimeSync();
+  </script>
+</body>
+</html>
