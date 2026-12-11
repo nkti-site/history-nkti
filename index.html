@@ -8,15 +8,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ==================== ДИЗАЙН-ТОКЕНЫ И GPU-ОПТИМИЗАЦИЯ ==================== */
+    /* ==================== БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС ==================== */
     :root {
-      --bg-page: linear-gradient(180deg, #EEF2FF 0%, #F8FAFC 35%, #F1F5F9 100%);
-      --card-bg: rgba(255, 255, 255, 0.96);
+      --bg-page: linear-gradient(180deg, #EEF2FF 0%, #F8FAFC 38%, #F1F5F9 100%);
+      --card-bg: #FFFFFF;
       --card-border: rgba(99, 102, 241, 0.14);
-      --card-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(79, 70, 229, 0.04);
+      --card-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(79, 70, 229, 0.04);
 
       --accent-gradient: linear-gradient(135deg, #4F46E5 0%, #6366F1 50%, #7C3AED 100%);
-      --accent-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 18px -6px rgba(79, 70, 229, 0.36);
+      --accent-shadow: 0 6px 18px -4px rgba(79, 70, 229, 0.35);
 
       --text-primary: #0F172A;
       --text-secondary: #475569;
@@ -28,23 +28,18 @@
       --danger-border: #FECACA;
 
       --radius-sm: 12px;
-      --radius-md: 16px;
+      --radius-md: 14px;
       --radius-lg: 18px;
-      --radius-xl: 20px;
 
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-display: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
+    /* Никаких transform, filter, will-change или contain на html/body, чтобы position: fixed работал идеально */
     html, body {
       margin: 0;
       padding: 0;
@@ -55,34 +50,35 @@
       color: var(--text-primary);
       background: var(--bg-page);
       -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
       overflow-x: hidden;
     }
 
     body {
-      position: relative;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
 
-    /* Статичное верхнее радиальное свечение без fixed (не тормозит скролл) */
     .top-glow {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 460px;
+      height: 420px;
       background: radial-gradient(
-        ellipse 85% 50% at 50% -12%,
-        rgba(99, 102, 241, 0.18),
-        rgba(124, 58, 237, 0.07) 48%,
+        ellipse 85% 50% at 50% -10%,
+        rgba(99, 102, 241, 0.16),
+        rgba(124, 58, 237, 0.06) 50%,
         transparent 75%
       );
       pointer-events: none;
       z-index: 0;
     }
 
-    body > *:not(.top-glow) {
+    .site-header,
+    .main-container,
+    .site-footer,
+    .local-banner {
       position: relative;
       z-index: 1;
     }
@@ -137,24 +133,23 @@
       text-align: center;
     }
 
-    /* ==================== ШАПКА (ЛЁГКИЙ BLUR ТОЛЬКО ЗДЕСЬ) ==================== */
+    /* ==================== ШАПКА ПОРТАЛА (ИДЕАЛЬНА ОТ 360px) ==================== */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(99, 102, 241, 0.12);
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--card-border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
     .header-inner {
       max-width: 1040px;
       margin: 0 auto;
-      padding: 10px 16px;
+      padding: 12px 16px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .header-top-row {
@@ -168,16 +163,11 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       text-align: left;
       min-width: 0;
       flex: 1;
-      padding: 2px 0;
-      transition: transform 0.18s var(--spring);
-    }
-
-    .brand:active {
-      transform: scale(0.98);
+      padding: 0;
     }
 
     .brand-icon {
@@ -210,29 +200,15 @@
       text-overflow: ellipsis;
     }
 
-    .brand-sub-desktop {
-      font-size: 13px;
+    .brand-city {
+      font-size: 12.5px;
       font-weight: 500;
-      color: var(--text-secondary);
-      line-height: 1.3;
+      color: var(--text-muted);
+      line-height: 1.25;
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .header-teacher-mobile {
-      display: none;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #F5F3FF 0%, #EEF2FF 100%);
-      border: 1px solid rgba(99, 102, 241, 0.16);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #3730A3;
-      line-height: 1.3;
     }
 
     .header-actions {
@@ -242,29 +218,37 @@
       flex-shrink: 0;
     }
 
-    .btn-label-short {
-      display: none;
+    .teacher-badge-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #F5F3FF 0%, #EEF2FF 100%);
+      border: 1px solid rgba(99, 102, 241, 0.16);
+      font-size: 13px;
+      color: #3730A3;
+      line-height: 1.3;
     }
 
-    @media (max-width: 479px) {
+    .teacher-badge-bar strong {
+      font-weight: 700;
+    }
+
+    @media (max-width: 420px) {
       .header-inner { padding: 10px 14px; }
       .brand-icon { width: 38px; height: 38px; border-radius: 11px; }
       .brand-title { font-size: 15.5px; }
-      .brand-sub-desktop { display: none; }
-      .header-teacher-mobile { display: flex; }
-      .btn-label-full { display: none; }
-      .btn-label-short { display: inline; }
-      .header-logout-text { display: none; }
-      .header-actions .btn { min-height: 44px; padding: 0 14px; font-size: 13.5px; }
-      .header-actions .btn-logout-compact { width: 44px; padding: 0; }
+      .header-actions .btn { padding: 0 12px; font-size: 13.5px; }
+      .teacher-badge-bar { font-size: 12.5px; padding: 6px 10px; }
     }
 
-    /* ==================== КНОПКИ (ТОЛЬКО GPU TRANSFORM/OPACITY) ==================== */
+    /* ==================== КНОПКИ (МИНИМУМ 44px ДЛЯ СМАРТФОНОВ) ==================== */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       min-height: 44px;
       padding: 0 18px;
       border-radius: 12px;
@@ -272,16 +256,11 @@
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: transform 0.18s var(--spring), opacity 0.18s var(--spring);
-      will-change: transform;
-    }
-
-    .btn:hover:not(:disabled) {
-      transform: translate3d(0, -1px, 0);
+      transition: opacity 0.15s ease, background-color 0.15s ease;
     }
 
     .btn:active:not(:disabled) {
-      transform: scale(0.97);
+      opacity: 0.85;
     }
 
     .btn-primary {
@@ -293,7 +272,7 @@
     .btn-secondary {
       background: #FFFFFF;
       color: var(--text-primary);
-      border: 1px solid rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.2);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
@@ -330,15 +309,15 @@
       width: 100%;
       max-width: 1040px;
       margin: 0 auto;
-      padding: 22px 16px 52px;
+      padding: 20px 16px 48px;
       flex: 1;
     }
 
     .surface-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: var(--radius-xl);
-      padding: 22px;
+      border-radius: var(--radius-lg);
+      padding: 20px;
       box-shadow: var(--card-shadow);
     }
 
@@ -347,10 +326,10 @@
     }
 
     .section-title {
-      font-size: 25px;
+      font-size: 24px;
       font-weight: 800;
       color: var(--text-primary);
-      line-height: 1.22;
+      line-height: 1.24;
     }
 
     .section-subtitle {
@@ -359,36 +338,24 @@
       color: var(--text-secondary);
     }
 
-    /* ==================== ПОИСК И ИНПУТЫ ==================== */
+    /* ==================== ПОЛЯ ВВОДА (16px ЧТОБЫ НЕ БЫЛО АВТОЗУМА) ==================== */
     .input, .textarea, .select {
       width: 100%;
       min-height: 44px;
       padding: 10px 16px;
-      border-radius: 13px;
-      border: 1px solid rgba(99, 102, 241, 0.18);
+      border-radius: 12px;
+      border: 1px solid rgba(99, 102, 241, 0.22);
       background: #FFFFFF;
       color: var(--text-primary);
       font-size: 16px;
       line-height: 1.4;
-      transition: border-color 0.18s ease;
-    }
-
-    .input {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .input::placeholder, .textarea::placeholder {
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      transition: border-color 0.15s ease;
     }
 
     .input:focus, .textarea:focus, .select:focus {
       outline: none;
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
     }
 
     .textarea {
@@ -413,13 +380,13 @@
 
     .search-input {
       padding-left: 42px;
-      padding-right: 46px;
+      padding-right: 44px;
       box-shadow: var(--card-shadow);
     }
 
     .search-clear-btn {
       position: absolute;
-      right: 4px;
+      right: 3px;
       top: 50%;
       transform: translateY(-50%);
       width: 38px;
@@ -429,25 +396,19 @@
       align-items: center;
       justify-content: center;
       color: var(--text-muted);
-      transition: transform 0.16s var(--spring), opacity 0.16s ease;
     }
 
-    .search-clear-btn:active {
-      transform: translateY(-50%) scale(0.92);
-    }
-
-    /* ==================== ЛЕНТА ПИЛЮЛЬ ГРУПП ==================== */
+    /* ==================== ГОРИЗОНТАЛЬНАЯ ЛЕНТА ПИЛЮЛЬ ГРУПП ==================== */
     .pills-scroller {
       display: flex;
       flex-wrap: nowrap;
       gap: 8px;
       overflow-x: auto;
-      padding: 6px 2px 10px;
-      margin: 12px -2px 0;
+      padding: 8px 2px 10px;
+      margin: 10px -2px 0;
       scrollbar-width: none;
       -ms-overflow-style: none;
       -webkit-overflow-scrolling: touch;
-      scroll-snap-type: x proximity;
     }
 
     .pills-scroller::-webkit-scrollbar {
@@ -461,20 +422,14 @@
       min-height: 44px;
       padding: 0 16px;
       border-radius: 999px;
-      background: var(--card-bg);
+      background: #FFFFFF;
       border: 1px solid var(--card-border);
       color: var(--text-secondary);
       font-size: 14px;
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
-      scroll-snap-align: center;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
-      transition: transform 0.18s var(--spring), opacity 0.18s ease;
-    }
-
-    .group-pill:active {
-      transform: scale(0.96);
     }
 
     .group-pill.active {
@@ -503,13 +458,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      background: var(--card-bg);
+      background: #FFFFFF;
       border: 1px solid var(--card-border);
       border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      margin-top: 12px;
+      padding: 14px 18px;
+      margin-top: 10px;
       box-shadow: var(--card-shadow);
     }
 
@@ -523,7 +478,7 @@
     .group-avatar {
       width: 44px;
       height: 44px;
-      border-radius: 13px;
+      border-radius: 12px;
       background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
       color: #4338CA;
       border: 1px solid rgba(99, 102, 241, 0.2);
@@ -537,7 +492,7 @@
     }
 
     .group-bar-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
       color: var(--text-primary);
     }
@@ -555,31 +510,23 @@
       flex-wrap: wrap;
     }
 
-    /* ==================== КАРТОЧКИ ЗАДАНИЙ (CONTENT-VISIBILITY + CLS=0) ==================== */
+    /* ==================== КАРТОЧКИ ЗАДАНИЙ ==================== */
     .topics-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 16px;
-      margin-top: 18px;
+      margin-top: 16px;
     }
 
     .topic-card {
-      background: var(--card-bg);
+      background: #FFFFFF;
       border: 1px solid var(--card-border);
-      border-radius: var(--radius-xl);
-      padding: 22px;
+      border-radius: var(--radius-lg);
+      padding: 20px;
       box-shadow: var(--card-shadow);
       display: flex;
       flex-direction: column;
       gap: 14px;
-      content-visibility: auto;
-      contain-intrinsic-size: 0 340px;
-      contain: layout style;
-      transition: transform 0.22s var(--spring);
-    }
-
-    .topic-card:hover {
-      transform: translate3d(0, -2px, 0);
     }
 
     .topic-card-top {
@@ -632,12 +579,12 @@
     }
     .status-active .status-dot { background: #4F46E5; }
 
-    .status-deadline {
+    .status-soon {
       background: linear-gradient(135deg, #FFFBEB 0%, #FDE68A 100%);
       color: #92400E;
       border: 1px solid rgba(245, 158, 11, 0.28);
     }
-    .status-deadline .status-dot { background: #D97706; }
+    .status-soon .status-dot { background: #D97706; }
 
     .status-checked {
       background: linear-gradient(135deg, #ECFDF5 0%, #A7F3D0 100%);
@@ -653,7 +600,7 @@
     }
 
     .topic-title {
-      font-size: 19px;
+      font-size: 18.5px;
       font-weight: 800;
       color: var(--text-primary);
       line-height: 1.3;
@@ -667,33 +614,21 @@
       line-height: 1.55;
     }
 
-    /* CLS = 0: фиксированное соотношение сторон и плавное проявление */
     .topic-photo-preview {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid rgba(99, 102, 241, 0.14);
+      border: 1px solid var(--card-border);
       background: #EEF2FF;
-      cursor: zoom-in;
+      cursor: pointer;
     }
 
     .topic-photo-preview img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0;
-      transition: opacity 0.28s ease, transform 0.3s var(--spring);
-      will-change: transform, opacity;
-    }
-
-    .topic-photo-preview img.is-loaded {
-      opacity: 1;
-    }
-
-    .topic-photo-preview:hover img.is-loaded {
-      transform: scale(1.02);
     }
 
     .photo-overlay-pill {
@@ -705,7 +640,7 @@
       gap: 6px;
       padding: 7px 13px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.82);
       color: #FFFFFF;
       font-size: 12.5px;
       font-weight: 600;
@@ -749,19 +684,19 @@
       flex-wrap: wrap;
     }
 
-    /* ==================== КАБИНЕТ И СКОЛЬЗЯЩИЙ ИНДИКАТОР ВКЛАДОК ==================== */
+    /* ==================== КАБИНЕТ ПРЕПОДАВАТЕЛЯ (ПОЛНОЦЕННЫЙ ЭКРАН) ==================== */
     .teacher-header-card {
-      background: var(--card-bg);
+      background: #FFFFFF;
       border: 1px solid var(--card-border);
-      border-radius: var(--radius-xl);
-      padding: 20px 22px;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
       box-shadow: var(--card-shadow);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .teacher-kicker {
@@ -777,40 +712,40 @@
       margin-bottom: 6px;
     }
 
-    .segmented-tabs {
-      position: relative;
+    .db-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ECFDF5 0%, #A7F3D0 100%);
+      color: #065F46;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .db-status-pill.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .cabinet-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+      gap: 6px;
       background: rgba(226, 232, 240, 0.72);
       padding: 5px;
-      border-radius: 15px;
-      margin-bottom: 20px;
+      border-radius: 14px;
+      margin-bottom: 18px;
       border: 1px solid rgba(99, 102, 241, 0.1);
     }
 
-    .seg-indicator {
-      position: absolute;
-      top: 5px;
-      left: 5px;
-      width: calc((100% - 10px) / 3);
-      height: calc(100% - 10px);
-      border-radius: 11px;
-      background: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
-      transform: translate3d(0%, 0, 0);
-      transition: transform 0.28s var(--spring);
-      will-change: transform;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .seg-tab {
-      position: relative;
-      z-index: 1;
+    .cabinet-tab {
       min-height: 44px;
       padding: 0 8px;
-      border-radius: 11px;
+      border-radius: 10px;
       font-size: 13.5px;
       font-weight: 600;
       color: var(--text-secondary);
@@ -818,41 +753,39 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: color 0.2s ease, transform 0.16s var(--spring);
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .seg-tab:active {
-      transform: scale(0.97);
-    }
-
-    .seg-tab.active {
+    .cabinet-tab.active {
+      background: #FFFFFF;
       color: var(--accent);
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
     }
 
-    .seg-count {
+    .tab-badge {
       font-size: 11.5px;
       font-weight: 700;
       padding: 1px 7px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.06);
+      background: rgba(15, 23, 42, 0.07);
       color: var(--text-muted);
     }
 
-    .seg-tab.active .seg-count {
+    .cabinet-tab.active .tab-badge {
       background: #EEF2FF;
       color: var(--accent);
     }
 
     .form-section {
-      padding: 18px;
+      padding: 16px;
       border-radius: var(--radius-md);
       background: #F8FAFC;
       border: 1px solid rgba(99, 102, 241, 0.12);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .form-section-title {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -905,13 +838,12 @@
       padding: 0 13px;
       border-radius: 11px;
       background: #FFFFFF;
-      border: 1px solid rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(99, 102, 241, 0.2);
       font-size: 13.5px;
       font-weight: 600;
       color: var(--text-secondary);
       cursor: pointer;
       user-select: none;
-      touch-action: manipulation;
     }
 
     .group-chip-label input {
@@ -932,7 +864,7 @@
       border: 2px dashed rgba(99, 102, 241, 0.32);
       border-radius: var(--radius-md);
       background: #FFFFFF;
-      padding: 24px 16px;
+      padding: 22px 16px;
       text-align: center;
       cursor: pointer;
     }
@@ -952,35 +884,32 @@
     }
 
     .dropzone-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 13px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
       color: var(--accent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-
-    .dropzone-title { font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
-    .dropzone-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
 
     .photo-preview-card {
       margin-top: 12px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
       padding: 12px;
-      border-radius: 13px;
+      border-radius: 12px;
       background: #FFFFFF;
       border: 1px solid var(--card-border);
     }
 
     .photo-preview-thumb {
-      width: 82px;
-      height: 82px;
+      width: 80px;
+      height: 80px;
       border-radius: 10px;
       object-fit: cover;
       border: 1px solid var(--card-border);
@@ -994,18 +923,16 @@
     }
 
     .admin-group-row {
-      background: var(--card-bg);
+      background: #FFFFFF;
       border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
-      padding: 14px 18px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
       box-shadow: var(--card-shadow);
-      content-visibility: auto;
-      contain-intrinsic-size: 0 76px;
     }
 
     .inline-form {
@@ -1016,65 +943,23 @@
 
     .inline-form .input {
       flex: 1;
-      min-width: 190px;
+      min-width: 180px;
     }
 
-    .db-status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      background: linear-gradient(135deg, #ECFDF5 0%, #A7F3D0 100%);
-      color: #065F46;
-      border: 1px solid rgba(16, 185, 129, 0.25);
-    }
-
-    .db-status-pill.error {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: var(--danger-border);
-    }
-
-    /* ==================== GPU-СКЕЛЕТОНЫ (TRANSFORM TRANSLATEX) ==================== */
-    .skeleton-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    .skeleton-card {
-      position: relative;
-      height: 170px;
-      border-radius: var(--radius-xl);
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--card-border);
-      overflow: hidden;
-    }
-
-    .skeleton-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent 0%, rgba(238, 242, 255, 0.85) 50%, transparent 100%);
-      transform: translate3d(-100%, 0, 0);
-      animation: gpuShimmer 1.3s infinite linear;
-      will-change: transform;
-    }
-
-    @keyframes gpuShimmer {
-      to { transform: translate3d(100%, 0, 0); }
+    /* ==================== ЗАГРУЗКА И ПУСТЫЕ СОСТОЯНИЯ ==================== */
+    .loading-box {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14.5px;
     }
 
     .empty-state {
       text-align: center;
-      padding: 40px 20px;
-      background: var(--card-bg);
+      padding: 36px 20px;
+      background: #FFFFFF;
       border: 1px solid var(--card-border);
-      border-radius: var(--radius-xl);
+      border-radius: var(--radius-lg);
       box-shadow: var(--card-shadow);
       color: var(--text-muted);
       margin-top: 16px;
@@ -1083,7 +968,7 @@
     .empty-icon {
       width: 52px;
       height: 52px;
-      border-radius: 15px;
+      border-radius: 14px;
       background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
       color: var(--accent);
       display: inline-flex;
@@ -1092,78 +977,52 @@
       margin-bottom: 12px;
     }
 
-    .empty-state h3 { font-size: 17px; color: var(--text-primary); margin-bottom: 4px; }
-    .empty-state p { margin: 0; font-size: 14px; }
+    .empty-state h3 {
+      font-size: 17px;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
 
-    /* ==================== МОДАЛКИ / BOTTOM SHEET СО СВАЙПОМ ==================== */
+    .empty-state p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* ==================== СТРОГО ОТЦЕНТРИРОВАННЫЕ МОДАЛЬНЫЕ ОКНА ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.48);
+      z-index: 1000;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 70;
-      opacity: 1;
-      transition: opacity 0.2s ease;
+      background: rgba(15, 23, 42, 0.58);
     }
 
-    .modal-sheet {
+    .modal-card {
       background: #FFFFFF;
       border: 1px solid var(--card-border);
-      border-radius: var(--radius-xl);
+      border-radius: var(--radius-lg);
       width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
+      max-width: 420px;
+      max-height: calc(100dvh - 32px);
       overflow-y: auto;
-      padding: 24px;
-      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.25);
-      transform: translate3d(0, 0, 0);
-      animation: popIn 0.24s var(--spring);
-      will-change: transform;
+      overscroll-behavior: contain;
+      padding: 22px;
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28);
+      animation: modalFadeIn 0.16s ease-out;
     }
 
-    .sheet-handle-zone {
-      display: none;
-      padding: 4px 0 14px;
-      margin-top: -8px;
-      cursor: grab;
-      touch-action: none;
-    }
-
-    .sheet-handle {
-      width: 42px;
-      height: 4px;
-      border-radius: 999px;
-      background: #CBD5E1;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 639px) {
-      .modal-backdrop {
-        align-items: flex-end;
-        padding: 0;
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.97);
       }
-      .modal-sheet {
-        max-width: 100%;
-        border-radius: 22px 22px 0 0;
-        padding: 16px 18px calc(24px + env(safe-area-inset-bottom));
-        animation: slideUp 0.28s var(--spring);
+      to {
+        opacity: 1;
+        transform: scale(1);
       }
-      .sheet-handle-zone {
-        display: block;
-      }
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.95) translate3d(0, 10px, 0); }
-      to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
-    }
-
-    @keyframes slideUp {
-      from { transform: translate3d(0, 100%, 0); }
-      to { transform: translate3d(0, 0, 0); }
     }
 
     .modal-header {
@@ -1171,35 +1030,37 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .modal-title { font-size: 19px; font-weight: 800; color: var(--text-primary); }
+    .modal-title {
+      font-size: 18.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
 
     .close-btn {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 11px;
       background: #F1F5F9;
       color: var(--text-secondary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.16s var(--spring);
+      flex-shrink: 0;
     }
-
-    .close-btn:active { transform: scale(0.92); }
 
     .qr-card-preview {
       background: linear-gradient(180deg, #F8FAFC 0%, #EEF2FF 100%);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
-      padding: 18px;
+      padding: 16px;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .qr-box-wrap {
+    .qr-canvas-wrap {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1208,13 +1069,11 @@
       border-radius: 14px;
       border: 1px solid var(--card-border);
       margin: 12px 0;
-      min-width: 224px;
-      min-height: 224px;
     }
 
-    .qr-box-wrap img, .qr-box-wrap canvas {
-      width: 200px !important;
-      height: 200px !important;
+    .qr-canvas-wrap canvas {
+      width: 200px;
+      height: 200px;
       display: block;
     }
 
@@ -1228,21 +1087,14 @@
       padding: 8px 10px;
     }
 
-    /* ==================== GPU ЛАЙТБОКС (PINCH + PAN + SWIPE) ==================== */
-    .lightbox {
+    /* ==================== ПРОСМОТР ФОТО (LIGHTBOX) ==================== */
+    .lightbox-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.95);
-      z-index: 90;
+      z-index: 1100;
+      background: rgba(15, 23, 42, 0.94);
       display: flex;
       flex-direction: column;
-      animation: fadeIn 0.18s ease;
-      touch-action: none;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
 
     .lightbox-bar {
@@ -1251,20 +1103,21 @@
       justify-content: space-between;
       gap: 10px;
       padding: 12px 16px;
-      background: rgba(15, 23, 42, 0.85);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       color: #FFFFFF;
       flex-wrap: wrap;
-      z-index: 2;
     }
 
     .lightbox-title {
       font-size: 14.5px;
       font-weight: 600;
-      max-width: 44%;
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      flex: 1;
+      min-width: 120px;
     }
 
     .lightbox-controls {
@@ -1275,72 +1128,66 @@
     }
 
     .lb-btn {
-      min-height: 40px;
+      min-height: 44px;
+      min-width: 44px;
       padding: 0 12px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.14);
       color: #FFFFFF;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: transform 0.16s var(--spring);
+      justify-content: center;
     }
 
-    .lb-btn:active { transform: scale(0.95); }
-    .lb-btn-accent { background: var(--accent-gradient); }
+    .lb-btn-accent {
+      background: var(--accent-gradient);
+    }
 
     .lightbox-stage {
       flex: 1;
-      overflow: hidden;
+      overflow: auto;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      position: relative;
-      touch-action: none;
     }
 
     .lightbox-img {
       max-width: 100%;
       max-height: 100%;
       border-radius: 10px;
+      transition: transform 0.2s ease;
       transform-origin: center center;
-      will-change: transform;
       user-select: none;
-      -webkit-user-drag: none;
     }
 
-    .lightbox-img.smooth-transform {
-      transition: transform 0.24s var(--spring);
-    }
-
-    /* ==================== TOASTS ==================== */
+    /* ==================== УВЕДОМЛЕНИЯ (TOAST СВЕРХУ ПО ЦЕНТРУ) ==================== */
     .toast-container {
       position: fixed;
+      top: 16px;
       left: 50%;
-      bottom: 24px;
-      transform: translate3d(-50%, 0, 0);
-      z-index: 100;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 2000;
       display: flex;
       flex-direction: column;
       gap: 8px;
       width: calc(100% - 32px);
       max-width: 400px;
-      pointer-events: none;
     }
 
     .toast {
       background: #0F172A;
       color: #FFFFFF;
       padding: 12px 16px;
-      border-radius: 13px;
+      border-radius: 12px;
       font-size: 14px;
       font-weight: 500;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.26);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
       text-align: center;
-      animation: popIn 0.22s var(--spring);
+      animation: modalFadeIn 0.16s ease-out;
     }
 
     .toast.success { background: #047857; }
@@ -1348,19 +1195,23 @@
 
     /* ==================== ПОДВАЛ ==================== */
     .site-footer {
-      border-top: 1px solid rgba(99, 102, 241, 0.12);
-      background: rgba(255, 255, 255, 0.85);
-      padding: 20px 16px;
+      border-top: 1px solid var(--card-border);
+      background: #FFFFFF;
+      padding: 18px 16px;
       text-align: center;
       font-size: 13px;
       color: var(--text-secondary);
     }
 
     /* ==================== ПЕЧАТЬ А4 ==================== */
-    #printArea { display: none; }
+    #printArea {
+      display: none;
+    }
 
     @media print {
-      body > *:not(#printArea) { display: none !important; }
+      body > *:not(#printArea) {
+        display: none !important;
+      }
       #printArea {
         display: flex !important;
         flex-direction: column;
@@ -1382,24 +1233,32 @@
         letter-spacing: 0.08em;
         margin-bottom: 10px;
       }
-      .print-title { font-family: "Manrope", sans-serif; font-size: 36px; font-weight: 800; margin: 0 0 10px; }
-      .print-teacher { font-size: 18px; font-weight: 600; color: #475569; margin: 0 0 28px; }
-      .print-qr { width: 320px; height: 320px; margin: 0 auto 24px; }
-      .print-hint { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
-      .print-url { font-size: 13px; color: #64748B; word-break: break-all; }
-    }
-
-    @media (max-width: 479px) {
-      .surface-card, .topic-card { padding: 18px; }
-      .section-title { font-size: 22px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
+      .print-title {
+        font-family: "Manrope", sans-serif;
+        font-size: 36px;
+        font-weight: 800;
+        margin: 0 0 10px;
+      }
+      .print-teacher {
+        font-size: 18px;
+        font-weight: 600;
+        color: #475569;
+        margin: 0 0 28px;
+      }
+      .print-qr {
+        width: 320px;
+        height: 320px;
+        margin: 0 auto 24px;
+      }
+      .print-hint {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 8px;
+      }
+      .print-url {
+        font-size: 13px;
+        color: #64748B;
+        word-break: break-all;
       }
     }
   </style>
@@ -1412,7 +1271,7 @@
     <strong>Внимание:</strong> файл открыт напрямую из памяти устройства. Для работы облачной базы откройте сайт по ссылке <strong>GitHub Pages</strong>.
   </div>
 
-  <!-- Адаптивная шапка -->
+  <!-- ==================== ШАПКА ПОРТАЛА ==================== -->
   <header class="site-header">
     <div class="header-inner">
       <div class="header-top-row">
@@ -1424,51 +1283,49 @@
           </span>
           <span class="brand-text">
             <span class="brand-title">История · НКТИ</span>
-            <span class="brand-sub-desktop">Преподаватель: Дудорова Римма Юриковна</span>
+            <span class="brand-city">г. Нижнекамск</span>
           </span>
         </button>
 
         <div class="header-actions">
-          <button id="toggleModeBtn" type="button" class="btn btn-primary btn-sm">
+          <button id="openCabinetBtn" type="button" class="btn btn-primary btn-sm">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
-            <span id="toggleModeLabelFull" class="btn-label-full">Кабинет преподавателя</span>
-            <span id="toggleModeLabelShort" class="btn-label-short">Кабинет</span>
+            <span>Кабинет</span>
           </button>
-          <button id="headerLogoutBtn" type="button" class="btn btn-secondary btn-sm btn-logout-compact hidden" title="Выйти из кабинета">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" x2="9" y1="12" y2="12"></line>
-            </svg>
-            <span class="header-logout-text">Выйти</span>
+
+          <button id="backToPortalBtn" type="button" class="btn btn-secondary btn-sm hidden">
+            <span>← На портал</span>
+          </button>
+
+          <button id="logoutBtn" type="button" class="btn btn-danger btn-sm hidden">
+            <span>Выйти</span>
           </button>
         </div>
       </div>
 
-      <!-- Отдельная мобильная строка для ФИО (без обрезания на 360px) -->
-      <div class="header-teacher-mobile">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="teacher-badge-bar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
           <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
         </svg>
-        <span>Преподаватель: Дудорова Римма Юриковна</span>
+        <span>Преподаватель: <strong>Дудорова Римма Юриковна</strong></span>
       </div>
     </div>
   </header>
 
-  <!-- Основной контент -->
+  <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
   <main class="main-container">
-    <!-- ==================== РЕЖИМ СТУДЕНТА ==================== -->
-    <section id="studentSection">
+    <!-- 1. ЭКРАН СТУДЕНТОВ -->
+    <section id="studentView">
       <div class="section-head">
         <h1 class="section-title">Учебные задания по истории</h1>
-        <p class="section-subtitle">Выберите свою группу в ленте ниже, чтобы увидеть темы, сроки сдачи и фотографии заданий.</p>
+        <p class="section-subtitle">Выберите свою группу, чтобы увидеть темы, сроки сдачи и фотографии заданий.</p>
       </div>
 
-      <!-- Поиск с debounce и очисткой -->
+      <!-- Поиск -->
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1476,9 +1333,9 @@
             <path d="m21 21-4.3-4.3"></path>
           </svg>
         </span>
-        <input id="studentSearchInput" type="text" class="input search-input" placeholder="Поиск по названию темы или описанию..." autocomplete="off" />
-        <button id="clearStudentSearchBtn" type="button" class="search-clear-btn hidden" aria-label="Очистить поиск">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <input id="studentSearchInput" type="text" class="input search-input" placeholder="Поиск по темам и заданиям..." autocomplete="off" />
+        <button id="clearSearchBtn" type="button" class="search-clear-btn hidden" aria-label="Очистить поиск">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6 6 18"></path>
             <path d="m6 6 12 12"></path>
           </svg>
@@ -1486,51 +1343,30 @@
       </div>
 
       <!-- Горизонтальная лента пилюль групп -->
-      <div id="groupPillsScroller" class="pills-scroller" role="tablist" aria-label="Выбор группы"></div>
+      <div id="groupPillsScroller" class="pills-scroller" role="tablist" aria-label="Фильтр по группам"></div>
 
-      <!-- Панель действий для выбранной группы -->
-      <div id="groupActionBar" class="group-action-bar">
+      <!-- Панель выбранной группы (показывается, когда выбрана конкретная группа) -->
+      <div id="selectedGroupBar" class="group-action-bar hidden">
         <div class="group-bar-left">
-          <div id="selectedGroupAvatar" class="group-avatar">ВСЕ</div>
+          <div id="selectedGroupAvatar" class="group-avatar">ГР</div>
           <div>
-            <div id="selectedGroupName" class="group-bar-title">Все группы</div>
-            <div id="selectedGroupMeta" class="group-bar-sub">Загрузка заданий...</div>
+            <div id="selectedGroupName" class="group-bar-title">Группа</div>
+            <div id="selectedGroupMeta" class="group-bar-sub">Заданий: 0</div>
           </div>
         </div>
         <div class="group-bar-actions">
-          <button id="studentQrBtn" type="button" class="btn btn-soft btn-sm">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="5" height="5" x="3" y="3" rx="1"></rect>
-              <rect width="5" height="5" x="16" y="3" rx="1"></rect>
-              <rect width="5" height="5" x="3" y="16" rx="1"></rect>
-              <path d="M21 16h-3a2 2 0 0 0-2 2v3"></path>
-              <path d="M21 21v.01"></path>
-            </svg>
-            QR-код
-          </button>
-          <button id="studentShareBtn" type="button" class="btn btn-secondary btn-sm">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="18" cy="5" r="3"></circle>
-              <circle cx="6" cy="12" r="3"></circle>
-              <circle cx="18" cy="19" r="3"></circle>
-              <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"></line>
-              <line x1="15.41" x2="8.59" y1="6.51" y2="10.49"></line>
-            </svg>
-            Поделиться
-          </button>
+          <button id="groupShareBtn" type="button" class="btn btn-secondary btn-sm">Поделиться ссылкой</button>
+          <button id="groupQrBtn" type="button" class="btn btn-soft btn-sm">QR-код группы</button>
         </div>
       </div>
 
-      <!-- GPU-скелетон -->
-      <div id="studentSkeleton" class="skeleton-stack">
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-      </div>
+      <!-- Индикатор загрузки -->
+      <div id="studentLoading" class="loading-box">Загрузка заданий...</div>
 
       <!-- Список карточек заданий -->
       <div id="studentTopicsGrid" class="topics-grid hidden"></div>
 
-      <!-- Пустое состояние -->
+      <!-- Пустое состояние: заданий нет -->
       <div id="studentEmptyState" class="empty-state hidden">
         <div class="empty-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1539,18 +1375,31 @@
           </svg>
         </div>
         <h3>Заданий пока нет</h3>
-        <p>Для выбранной группы ещё не опубликованы темы или ничего не найдено по вашему запросу.</p>
+        <p>Для выбранной группы ещё не опубликованы темы.</p>
+      </div>
+
+      <!-- Пустое состояние: поиск ничего не нашёл -->
+      <div id="studentSearchEmptyState" class="empty-state hidden">
+        <div class="empty-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </div>
+        <h3>Ничего не найдено</h3>
+        <p style="margin-bottom: 16px;">По вашему запросу темы не найдены. Попробуйте изменить текст поиска.</p>
+        <button id="resetSearchBtn" type="button" class="btn btn-soft btn-sm">Сбросить поиск</button>
       </div>
     </section>
 
-    <!-- ==================== КАБИНЕТ ПРЕПОДАВАТЕЛЯ ==================== -->
-    <section id="teacherSection" class="hidden">
+    <!-- 2. КАБИНЕТ ПРЕПОДАВАТЕЛЯ (ПОЛНОЦЕННАЯ СТРАНИЦА) -->
+    <section id="teacherView" class="hidden">
       <div class="teacher-header-card">
         <div>
           <div class="teacher-kicker">Кабинет преподавателя</div>
-          <h2 style="font-size: 21px; font-weight: 800;">Дудорова Римма Юриковна</h2>
+          <h2 style="font-size: 20px; font-weight: 800;">Дудорова Римма Юриковна</h2>
           <p style="margin: 3px 0 0; font-size: 13.5px; color: var(--text-muted);">
-            Преподаватель истории · НКТИ, г. Нижнекамск
+            Управление заданиями, группами и QR-кодами
           </p>
         </div>
         <div id="dbStatusBadge" class="db-status-pill">
@@ -1559,41 +1408,40 @@
         </div>
       </div>
 
-      <!-- Вкладки со скользящим GPU-индикатором -->
-      <div class="segmented-tabs" role="tablist">
-        <div id="segIndicator" class="seg-indicator" aria-hidden="true"></div>
-        <button type="button" class="seg-tab active" data-tab="topics" data-index="0">
-          <span>Темы и задания</span>
-          <span id="tabTopicsCount" class="seg-count">0</span>
+      <!-- 3 вкладки кабинета -->
+      <div class="cabinet-tabs" role="tablist">
+        <button type="button" class="cabinet-tab active" data-tab="topics">
+          <span>Задания</span>
+          <span id="tabTopicsCount" class="tab-badge">0</span>
         </button>
-        <button type="button" class="seg-tab" data-tab="groups" data-index="1">
+        <button type="button" class="cabinet-tab" data-tab="groups">
           <span>Группы и QR</span>
-          <span id="tabGroupsCount" class="seg-count">0</span>
+          <span id="tabGroupsCount" class="tab-badge">0</span>
         </button>
-        <button type="button" class="seg-tab" data-tab="settings" data-index="2">
+        <button type="button" class="cabinet-tab" data-tab="settings">
           <span>Настройки</span>
         </button>
       </div>
 
-      <!-- ВКЛАДКА 1: ТЕМЫ И ЗАДАНИЯ -->
+      <!-- ВКЛАДКА 1: ЗАДАНИЯ -->
       <div id="tabTopics">
-        <div class="surface-card" style="margin-bottom: 22px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap;">
+        <div id="topicFormCard" class="surface-card" style="margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
             <h3 id="topicFormHeading" style="font-size: 18px; font-weight: 800;">Новое задание</h3>
-            <button id="cancelEditTopicBtn" type="button" class="btn btn-secondary btn-sm hidden">Отмена редактирования</button>
+            <button id="cancelEditTopicBtn" type="button" class="btn btn-secondary btn-sm hidden">Отмена</button>
           </div>
 
           <form id="topicForm">
             <div class="form-section">
-              <div class="form-section-title">1. Основное</div>
+              <div class="form-section-title">1. Основная информация</div>
               <div style="display: flex; flex-direction: column; gap: 12px;">
                 <div class="field">
                   <label for="topicTitleInput" class="field-label">Название темы *</label>
-                  <input id="topicTitleInput" type="text" class="input" required maxlength="180" placeholder="Например: Реформы Петра I и создание Российской империи" />
+                  <input id="topicTitleInput" type="text" class="input" required maxlength="180" placeholder="Например: Реформы Петра I" />
                 </div>
                 <div class="field">
-                  <label for="topicDescInput" class="field-label">Описание и инструкции</label>
-                  <textarea id="topicDescInput" class="textarea" maxlength="1200" placeholder="Что нужно сделать студентам, на что обратить внимание..."></textarea>
+                  <label for="topicDescInput" class="field-label">Описание задания</label>
+                  <textarea id="topicDescInput" class="textarea" maxlength="1200" placeholder="Инструкции для студентов..."></textarea>
                 </div>
               </div>
             </div>
@@ -1602,26 +1450,26 @@
               <div class="form-section-title">2. Статус и сроки</div>
               <div class="form-grid-3">
                 <div class="field">
-                  <label for="topicStatusSelect" class="field-label">Статус задания</label>
+                  <label for="topicStatusSelect" class="field-label">Статус</label>
                   <select id="topicStatusSelect" class="select">
                     <option value="active">Активное</option>
-                    <option value="deadline">Скоро дедлайн</option>
+                    <option value="soon">Скоро дедлайн</option>
                     <option value="checked">Проверено</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="topicDeadlineInput" class="field-label">Срок сдачи (дедлайн)</label>
+                  <label for="topicDeadlineInput" class="field-label">Срок сдачи</label>
                   <input id="topicDeadlineInput" type="text" class="input" maxlength="60" placeholder="Например: До 18 декабря" />
                 </div>
                 <div class="field">
                   <label for="topicSubmissionInput" class="field-label">Формат сдачи</label>
-                  <input id="topicSubmissionInput" type="text" class="input" maxlength="60" placeholder="Конспект в тетради / Фото в чат" />
+                  <input id="topicSubmissionInput" type="text" class="input" maxlength="60" placeholder="Конспект / Фото в чат" />
                 </div>
               </div>
             </div>
 
             <div class="form-section">
-              <div class="form-section-title">3. Для каких групп *</div>
+              <div class="form-section-title">3. Выбор групп *</div>
               <div class="group-chips-toolbar">
                 <button id="selectAllGroupsBtn" type="button" class="btn btn-secondary btn-sm">Выбрать все</button>
                 <button id="deselectAllGroupsBtn" type="button" class="btn btn-ghost btn-sm">Снять все</button>
@@ -1643,30 +1491,28 @@
                     <line x1="12" x2="12" y1="3" y2="15"></line>
                   </svg>
                 </div>
-                <div class="dropzone-title">Нажмите или перетащите фото задания</div>
-                <div class="dropzone-sub">Автоматическое сжатие до 700 КБ для быстрой загрузки на телефонах</div>
+                <div style="font-size: 14.5px; font-weight: 600; color: var(--text-primary);">Нажмите или перетащите фото</div>
+                <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">Автоматическое сжатие до 650 КБ</div>
               </div>
 
               <div id="photoPreviewContainer" class="photo-preview-card hidden">
                 <img id="photoPreviewImg" class="photo-preview-thumb" alt="Предпросмотр задания" />
                 <div style="flex: 1; min-width: 140px;">
-                  <div style="font-size: 14px; font-weight: 600; color: var(--text-primary);">Фото прикреплено</div>
+                  <div style="font-size: 14px; font-weight: 600;">Фото прикреплено</div>
                   <div id="photoSizeInfo" style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Готово к публикации</div>
                 </div>
-                <button id="removePhotoBtn" type="button" class="btn btn-danger btn-sm">Удалить фото</button>
+                <button id="removePhotoBtn" type="button" class="btn btn-danger btn-sm">Убрать фото</button>
               </div>
             </div>
 
-            <button id="saveTopicBtn" type="submit" class="btn btn-primary btn-full">
-              Опубликовать задание
-            </button>
+            <button id="saveTopicBtn" type="submit" class="btn btn-primary btn-full">Опубликовать задание</button>
           </form>
         </div>
 
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
           <h3 style="font-size: 18px; font-weight: 800;">Опубликованные задания</h3>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; flex: 1; max-width: 460px;">
-            <input id="adminTopicSearchInput" type="text" class="input" placeholder="Поиск по темам..." style="flex: 1; min-width: 160px;" />
+            <input id="adminTopicSearchInput" type="text" class="input" placeholder="Поиск по темам..." style="flex: 1; min-width: 150px;" />
             <select id="adminGroupFilterSelect" class="select" style="width: auto; min-width: 140px;">
               <option value="">Все группы</option>
             </select>
@@ -1675,42 +1521,36 @@
 
         <div id="adminTopicsList" class="topics-grid" style="margin-top: 0;"></div>
         <div id="adminTopicsEmpty" class="empty-state hidden">
-          <div class="empty-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect width="18" height="18" x="3" y="3" rx="2"></rect>
-              <path d="M9 12h6"></path>
-            </svg>
-          </div>
           <h3>Заданий пока нет</h3>
-          <p>Создайте первое задание с помощью формы выше или загрузите демо-данные в «Настройках».</p>
+          <p>Создайте первое задание выше или загрузите демо-данные во вкладке «Настройки».</p>
         </div>
       </div>
 
       <!-- ВКЛАДКА 2: ГРУППЫ И QR -->
       <div id="tabGroups" class="hidden">
         <div class="form-grid-2" style="margin-bottom: 16px;">
-          <div class="surface-card">
-            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Общий QR-код портала</h3>
-            <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
-              Ведёт на главную страницу портала — удобно распечатать на А4 и повесить в аудитории.
+          <div class="surface-card" style="background: linear-gradient(135deg, #F5F3FF 0%, #EEF2FF 100%);">
+            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Все группы НКТИ</h3>
+            <p style="margin: 0 0 14px; font-size: 13.5px; color: var(--text-secondary);">
+              Добавит сразу все 17 групп колледжа с защитой от дубликатов.
             </p>
-            <button id="portalQrBtn" type="button" class="btn btn-primary btn-sm">
-              Общий QR-код портала
+            <button id="addCollegeGroupsTabBtn" type="button" class="btn btn-primary btn-sm">
+              Добавить группы колледжа (17 групп)
             </button>
           </div>
 
           <div class="surface-card">
-            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Все группы НКТИ (17 групп)</h3>
-            <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
-              Добавит сразу все 17 групп колледжа за 1 запрос с защитой от дубликатов.
+            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Общий QR-код портала</h3>
+            <p style="margin: 0 0 14px; font-size: 13.5px; color: var(--text-secondary);">
+              Ведёт на главную страницу портала — удобно распечатать и повесить в аудитории.
             </p>
-            <button id="addCollegeGroupsTabBtn" type="button" class="btn btn-soft btn-sm">
-              Добавить группы колледжа
+            <button id="portalQrBtn" type="button" class="btn btn-soft btn-sm">
+              Общий QR-код портала
             </button>
           </div>
         </div>
 
-        <div class="surface-card" style="margin-bottom: 18px;">
+        <div class="surface-card" style="margin-bottom: 16px;">
           <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 12px;">Добавить группу вручную</h3>
           <form id="addGroupForm" class="inline-form">
             <input id="newGroupNameInput" type="text" class="input" required maxlength="32" placeholder="Например: БАС-26" />
@@ -1722,7 +1562,7 @@
         <div id="adminGroupsList" class="admin-list"></div>
         <div id="adminGroupsEmpty" class="empty-state hidden">
           <h3>Группы ещё не добавлены</h3>
-          <p>Нажмите «Добавить группы колледжа» выше или создайте группу вручную.</p>
+          <p>Нажмите «Добавить группы колледжа (17 групп)» или создайте группу вручную.</p>
         </div>
       </div>
 
@@ -1730,27 +1570,27 @@
       <div id="tabSettings" class="hidden">
         <div class="form-grid-2">
           <div class="surface-card">
-            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Пароль кабинета преподавателя</h3>
-            <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
+            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Пароль преподавателя</h3>
+            <p style="margin: 0 0 14px; font-size: 13.5px; color: var(--text-secondary);">
               Стандартный пароль: <strong>1234</strong>. Новый пароль сохраняется в облачной базе Firestore.
             </p>
             <form id="changePasswordForm" style="display: flex; flex-direction: column; gap: 12px;">
               <input id="newPasswordInput" type="text" class="input" required minlength="3" maxlength="24" placeholder="Введите новый пароль" />
-              <button type="submit" class="btn btn-primary">Сохранить</button>
+              <button type="submit" class="btn btn-primary">Сохранить пароль</button>
             </form>
-            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--card-border); font-size: 13px; color: var(--text-muted);">
-              Облачная база: <strong>Firebase Firestore (college-75aa7)</strong> · Оффлайн-кэш активен
+            <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--card-border); font-size: 13px; color: var(--text-muted);">
+              База данных: <strong>Firebase Firestore (college-75aa7)</strong>
             </div>
           </div>
 
           <div class="surface-card">
             <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Быстрый старт</h3>
-            <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
-              Заполните портал группами колледжа или тестовыми заданиями в один клик.
+            <p style="margin: 0 0 14px; font-size: 13.5px; color: var(--text-secondary);">
+              Заполните портал группами колледжа или готовыми примерами заданий.
             </p>
 
             <div class="form-section" style="margin-bottom: 12px;">
-              <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">Все группы НКТИ (17 групп)</div>
+              <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">Группы колледжа (17 групп)</div>
               <p style="margin: 0 0 12px; font-size: 12.5px; color: var(--text-muted);">
                 ТО-26, СЭ-26, ВЕБ-26, ОП-26, БАС-26, РА-26, СВ-26, МД-26, ПМ-26, ТО-25, СЭ-25, ИС-25, ЭД-25, БАС-25, РА-25, МД-25, ПМ-25.
               </p>
@@ -1762,7 +1602,7 @@
             <div class="form-section" style="margin-bottom: 0;">
               <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">Демо-данные по истории</div>
               <p style="margin: 0 0 12px; font-size: 12.5px; color: var(--text-muted);">
-                Создаст 3 примера тем с карточками-заданиями для групп БАС-26, ОП-26 и РА-25 без дубликатов.
+                Создаст 3 примера тем с карточками-заданиями для групп БАС-26, ОП-26 и РА-25.
               </p>
               <button id="loadDemoBtn" type="button" class="btn btn-secondary btn-sm">
                 Загрузить демо-данные
@@ -1774,26 +1614,25 @@
     </section>
   </main>
 
-  <!-- Подвал -->
+  <!-- ==================== ПОДВАЛ ==================== -->
   <footer class="site-footer">
     История — НКТИ (г. Нижнекамск) · Преподаватель: <strong>Дудорова Римма Юриковна</strong>
   </footer>
 
-  <!-- ==================== МОДАЛКА: ВХОД ==================== -->
+  <!-- ==================== МОДАЛКА 1: ВХОД ==================== -->
   <div id="loginModal" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
+    <div class="modal-card">
       <div class="modal-header">
         <h3 class="modal-title">Вход в кабинет</h3>
         <button id="closeLoginModalBtn" type="button" class="close-btn" aria-label="Закрыть">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 6 6 18"></path>
             <path d="m6 6 12 12"></path>
           </svg>
         </button>
       </div>
       <p style="margin: 0 0 14px; font-size: 14px; color: var(--text-secondary);">
-        Введите пароль преподавателя (при первом входе: <strong>1234</strong>).
+        Введите пароль преподавателя (по умолчанию: <strong>1234</strong>).
       </p>
       <form id="loginForm" style="display: flex; flex-direction: column; gap: 12px;">
         <input id="loginPasswordInput" type="password" class="input" required placeholder="Пароль" autocomplete="current-password" />
@@ -1805,20 +1644,19 @@
     </div>
   </div>
 
-  <!-- ==================== МОДАЛКА: ПОДТВЕРЖДЕНИЕ ==================== -->
+  <!-- ==================== МОДАЛКА 2: ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ ==================== -->
   <div id="confirmModal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-width: 390px;">
-      <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
+    <div class="modal-card" style="max-width: 380px;">
       <div class="modal-header">
         <h3 id="confirmModalTitle" class="modal-title">Подтверждение</h3>
         <button id="closeConfirmModalBtn" type="button" class="close-btn" aria-label="Закрыть">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 6 6 18"></path>
             <path d="m6 6 12 12"></path>
           </svg>
         </button>
       </div>
-      <p id="confirmModalMessage" style="margin: 0 0 20px; font-size: 14.5px; color: var(--text-secondary);"></p>
+      <p id="confirmModalMessage" style="margin: 0 0 18px; font-size: 14.5px; color: var(--text-secondary);"></p>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
         <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Отмена</button>
         <button id="confirmOkBtn" type="button" class="btn btn-danger">Удалить</button>
@@ -1826,14 +1664,13 @@
     </div>
   </div>
 
-  <!-- ==================== МОДАЛКА: QR-КОД ==================== -->
+  <!-- ==================== МОДАЛКА 3: QR-КОД ==================== -->
   <div id="qrModal" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
+    <div class="modal-card">
       <div class="modal-header">
         <h3 class="modal-title">QR-код для студентов</h3>
         <button id="closeQrModalBtn" type="button" class="close-btn" aria-label="Закрыть">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 6 6 18"></path>
             <path d="m6 6 12 12"></path>
           </svg>
@@ -1844,64 +1681,65 @@
         <div style="font-size: 11.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;">
           История · НКТИ (г. Нижнекамск)
         </div>
-        <div id="qrModalTitle" style="font-family: var(--font-display); font-size: 20px; font-weight: 800; margin-top: 4px;">
-          Учебный портал
+        <div id="qrModalTitle" style="font-family: var(--font-display); font-size: 19px; font-weight: 800; margin-top: 4px;">
+          Все группы
         </div>
         <div style="font-size: 12.5px; font-weight: 500; color: var(--text-muted); margin-top: 2px;">
           Дудорова Римма Юриковна
         </div>
-        <div id="qrBoxWrap" class="qr-box-wrap"></div>
+        <div class="qr-canvas-wrap">
+          <canvas id="qrCanvas" width="200" height="200"></canvas>
+        </div>
         <div id="qrUrlText" class="qr-url-box"></div>
       </div>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
         <button id="downloadQrPngBtn" type="button" class="btn btn-primary btn-sm">Скачать постер (PNG)</button>
-        <button id="printQrBtn" type="button" class="btn btn-soft btn-sm">Распечатать (А4)</button>
+        <button id="printQrBtn" type="button" class="btn btn-soft btn-sm">Печать (А4)</button>
       </div>
       <button id="copyQrUrlBtn" type="button" class="btn btn-secondary btn-sm btn-full">Копировать ссылку</button>
     </div>
   </div>
 
-  <!-- ==================== ЛАЙТБОКС ==================== -->
-  <div id="lightboxModal" class="lightbox hidden">
+  <!-- ==================== МОДАЛКА 4: ПРОСМОТР ФОТО (LIGHTBOX) ==================== -->
+  <div id="lightboxModal" class="lightbox-overlay hidden">
     <div class="lightbox-bar">
       <div id="lightboxTitle" class="lightbox-title">Задание</div>
       <div class="lightbox-controls">
         <button id="lightboxZoomOutBtn" type="button" class="lb-btn" aria-label="Уменьшить">−</button>
         <button id="lightboxZoomResetBtn" type="button" class="lb-btn">100%</button>
         <button id="lightboxZoomInBtn" type="button" class="lb-btn" aria-label="Увеличить">+</button>
-        <button id="lightboxDownloadBtn" type="button" class="lb-btn lb-btn-accent">Скачать фото</button>
-        <button id="lightboxCloseBtn" type="button" class="lb-btn">Закрыть</button>
+        <button id="lightboxDownloadBtn" type="button" class="lb-btn lb-btn-accent">Скачать</button>
+        <button id="lightboxCloseBtn" type="button" class="lb-btn" aria-label="Закрыть">×</button>
       </div>
     </div>
-    <div id="lightboxStage" class="lightbox-stage">
-      <img id="lightboxImg" class="lightbox-img smooth-transform" alt="Фотография задания" />
+    <div class="lightbox-stage">
+      <img id="lightboxImg" class="lightbox-img" alt="Фотография задания" />
     </div>
   </div>
 
   <!-- Область печати А4 -->
   <div id="printArea">
     <div class="print-kicker">Учебный портал · История — НКТИ (г. Нижнекамск)</div>
-    <h1 id="printTitle" class="print-title">Учебный портал</h1>
+    <h1 id="printTitle" class="print-title">Все группы</h1>
     <p class="print-teacher">Преподаватель: Дудорова Римма Юриковна</p>
     <img id="printQrImg" class="print-qr" alt="QR-код" />
     <p class="print-hint">Наведите камеру телефона, чтобы открыть темы и задания</p>
     <p id="printUrl" class="print-url"></p>
   </div>
 
-  <!-- Тосты -->
+  <!-- Уведомления (сверху по центру) -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <!-- Библиотека QRCode.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <!-- Синхронная библиотека QR-кодов -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 
-  <!-- Логика приложения и Firebase Firestore с оффлайн-кэшем -->
+  <!-- Логика приложения и Firebase Firestore -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       initializeFirestore,
       persistentLocalCache,
-      persistentMultipleTabManager,
       getFirestore,
       collection,
       doc,
@@ -1916,7 +1754,7 @@
       orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ==================== FIREBASE + ОФФЛАЙН-КЭШ ====================
+    // ==================== 1. FIREBASE (БЕЗОПАСНАЯ ИНИЦИАЛИЗАЦИЯ) ====================
     const firebaseConfig = {
       apiKey: "AIzaSyBHLg7KQ-NDbV6mDLolQ3TE05LveY-Uf5Y",
       authDomain: "college-75aa7.firebaseapp.com",
@@ -1929,11 +1767,9 @@
     const app = initializeApp(firebaseConfig);
     let db;
     try {
-      db = initializeFirestore(app, {
-        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
-      });
+      db = initializeFirestore(app, { localCache: persistentLocalCache() });
     } catch (cacheErr) {
-      console.warn("Persistent cache fallback:", cacheErr);
+      console.warn("Firestore persistent cache unavailable, using memory cache:", cacheErr);
       db = getFirestore(app);
     }
 
@@ -1948,18 +1784,16 @@
 
     const STATUS_MAP = {
       active: { label: "Активное", cls: "status-active" },
-      deadline: { label: "Скоро дедлайн", cls: "status-deadline" },
-      soon: { label: "Скоро дедлайн", cls: "status-deadline" },
+      soon: { label: "Скоро дедлайн", cls: "status-soon" },
+      deadline: { label: "Скоро дедлайн", cls: "status-soon" },
       checked: { label: "Проверено", cls: "status-checked" },
       done: { label: "Проверено", cls: "status-checked" }
     };
 
-    // ==================== СОСТОЯНИЕ И КЭШ РЕНДЕРА ====================
+    // ==================== 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ ====================
     const state = {
       groups: [],
       topics: [],
-      groupsVersion: 0,
-      topicsVersion: 0,
       loadedGroups: false,
       loadedTopics: false,
       password: "1234",
@@ -1974,21 +1808,14 @@
       pendingImage: "",
       currentQr: { title: "", url: "", dataUrl: "" },
       pendingConfirm: null,
-      renderKeys: {
-        studentPills: "",
-        studentTopics: "",
-        adminTopics: "",
-        adminGroups: "",
-        topicCheckboxes: ""
-      },
-      rafId: 0
+      lightbox: { src: "", name: "zadanie", scale: 1, lastTap: 0 }
     };
 
     if (window.location.protocol === "content:" || window.location.protocol === "file:") {
       document.getElementById("localProtocolBanner").classList.remove("hidden");
     }
 
-    // ==================== УТИЛИТЫ ====================
+    // ==================== 3. УТИЛИТЫ И УПРАВЛЕНИЕ МОДАЛКАМИ ====================
     function debounce(fn, ms) {
       let timer;
       return (...args) => {
@@ -1997,12 +1824,21 @@
       };
     }
 
-    function scheduleRender() {
-      if (state.rafId) return;
-      state.rafId = requestAnimationFrame(() => {
-        state.rafId = 0;
-        renderAll();
-      });
+    function updateBodyScrollLock() {
+      const anyOpen = ["loginModal", "confirmModal", "qrModal", "lightboxModal"].some(
+        (id) => !document.getElementById(id).classList.contains("hidden")
+      );
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+      updateBodyScrollLock();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+      updateBodyScrollLock();
     }
 
     function showToast(message, type = "info") {
@@ -2027,10 +1863,10 @@
         setDbStatus(false, "Нет доступа (Rules)");
         showToast("Доступ к базе закрыт правилами Firebase (Rules).", "error");
       } else if (code === "unavailable") {
-        setDbStatus(false, "Оффлайн-режим");
-        showToast("Нет соединения с сетью. Показаны сохранённые данные.", "info");
+        setDbStatus(false, "Нет сети");
+        showToast("Нет соединения с интернетом.", "error");
       } else {
-        showToast("Ошибка работы с базой данных. Попробуйте ещё раз.", "error");
+        showToast("Ошибка базы данных. Попробуйте ещё раз.", "error");
       }
     }
 
@@ -2048,8 +1884,8 @@
       return [];
     }
 
-    function normalizeStatusValue(st) {
-      if (st === "deadline" || st === "soon") return "deadline";
+    function normalizeStatusForSelect(st) {
+      if (st === "soon" || st === "deadline") return "soon";
       if (st === "checked" || st === "done") return "checked";
       return "active";
     }
@@ -2113,64 +1949,15 @@
       document.getElementById("confirmModalTitle").textContent = title;
       document.getElementById("confirmModalMessage").textContent = message;
       state.pendingConfirm = onOk;
-      document.getElementById("confirmModal").classList.remove("hidden");
+      openModal("confirmModal");
     }
 
     function closeConfirm() {
-      document.getElementById("confirmModal").classList.add("hidden");
+      closeModal("confirmModal");
       state.pendingConfirm = null;
     }
 
-    // ==================== СВАЙП ВНИЗ ДЛЯ ЗАКРЫТИЯ BOTTOM-SHEET ====================
-    function attachSheetSwipe(modalId, onClose) {
-      const modal = document.getElementById(modalId);
-      const sheet = modal.querySelector(".modal-sheet");
-      const handle = modal.querySelector(".sheet-handle-zone");
-      if (!sheet || !handle) return;
-
-      let startY = 0;
-      let deltaY = 0;
-      let dragging = false;
-
-      handle.addEventListener("touchstart", (e) => {
-        if (e.touches.length !== 1) return;
-        startY = e.touches[0].clientY;
-        deltaY = 0;
-        dragging = true;
-        sheet.style.transition = "none";
-      }, { passive: true });
-
-      handle.addEventListener("touchmove", (e) => {
-        if (!dragging) return;
-        deltaY = Math.max(0, e.touches[0].clientY - startY);
-        sheet.style.transform = `translate3d(0, ${deltaY}px, 0)`;
-      }, { passive: true });
-
-      const finish = () => {
-        if (!dragging) return;
-        dragging = false;
-        sheet.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
-        if (deltaY > 90) {
-          sheet.style.transform = "translate3d(0, 100%, 0)";
-          setTimeout(() => {
-            onClose();
-            sheet.style.transform = "";
-            sheet.style.transition = "";
-          }, 200);
-        } else {
-          sheet.style.transform = "translate3d(0, 0, 0)";
-          setTimeout(() => {
-            sheet.style.transform = "";
-            sheet.style.transition = "";
-          }, 240);
-        }
-      };
-
-      handle.addEventListener("touchend", finish, { passive: true });
-      handle.addEventListener("touchcancel", finish, { passive: true });
-    }
-
-    // ==================== СЖАТИЕ ФОТО ЧЕРЕЗ CANVAS (< 700 КБ) ====================
+    // ==================== 4. СЖАТИЕ ФОТО (< 650 КБ) ====================
     function compressImageFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2201,7 +1988,7 @@
 
             let quality = 0.72;
             let dataUrl = canvas.toDataURL("image/jpeg", quality);
-            while (dataUrl.length > 700 * 1024 && quality > 0.25) {
+            while (dataUrl.length > 650 * 1024 && quality > 0.25) {
               quality = Math.max(0.25, quality - 0.1);
               dataUrl = canvas.toDataURL("image/jpeg", quality);
             }
@@ -2213,7 +2000,7 @@
       });
     }
 
-    // ==================== ГЕНЕРАЦИЯ ДЕМО-КАРТОЧКИ ====================
+    // ==================== 5. ГЕНЕРАЦИЯ ДЕМО-КАРТОЧЕК НА CANVAS ====================
     function wrapText(ctx, text, x, y, maxW, lh) {
       const words = text.split(" ");
       let line = "";
@@ -2249,11 +2036,11 @@
 
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(26, 26, canvas.width - 52, canvas.height - 52);
-      ctx.strokeStyle = "rgba(99, 102, 241, 0.22)";
+      ctx.strokeStyle = "rgba(99, 102, 241, 0.25)";
       ctx.lineWidth = 4;
       ctx.strokeRect(26, 26, canvas.width - 52, canvas.height - 52);
 
-      const headerGrad = ctx.createLinearGradient(26, 26, canvas.width - 26, 102);
+      const headerGrad = ctx.createLinearGradient(26, 26, canvas.width - 26, 100);
       headerGrad.addColorStop(0, "#4F46E5");
       headerGrad.addColorStop(1, "#7C3AED");
       ctx.fillStyle = headerGrad;
@@ -2285,7 +2072,7 @@
       return canvas.toDataURL("image/jpeg", 0.78);
     }
 
-    // ==================== ЗАГРУЗКА ИЗ FIRESTORE ====================
+    // ==================== 6. СИНХРОНИЗАЦИЯ С FIRESTORE ====================
     async function loadPassword() {
       try {
         const snap = await getDoc(settingsDocRef);
@@ -2294,7 +2081,7 @@
           state.password = String(data.password || data.teacherPassword || data.adminPassword || "1234");
         }
       } catch (err) {
-        console.warn("Не удалось загрузить пароль, используется 1234:", err);
+        console.warn("Using default password 1234:", err);
       }
     }
 
@@ -2302,8 +2089,9 @@
       onSnapshot(
         query(groupsCol, orderBy("createdAt", "asc")),
         (snap) => {
-          state.groups = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          state.groupsVersion++;
+          state.groups = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ru"));
           state.loadedGroups = true;
           setDbStatus(true, "База подключена");
 
@@ -2311,11 +2099,11 @@
           if (urlGroup && !state.selectedGroupId && state.groups.some((g) => g.id === urlGroup)) {
             state.selectedGroupId = urlGroup;
           }
-          scheduleRender();
+          renderAll();
         },
         (err) => {
           state.loadedGroups = true;
-          scheduleRender();
+          renderAll();
           handleFirestoreError(err);
         }
       );
@@ -2324,20 +2112,19 @@
         query(topicsCol, orderBy("createdAt", "desc")),
         (snap) => {
           state.topics = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          state.topicsVersion++;
           state.loadedTopics = true;
           setDbStatus(true, "База подключена");
-          scheduleRender();
+          renderAll();
         },
         (err) => {
           state.loadedTopics = true;
-          scheduleRender();
+          renderAll();
           handleFirestoreError(err);
         }
       );
     }
 
-    // ==================== КАРТОЧКА ЗАДАНИЯ ====================
+    // ==================== 7. РЕНДЕР КАРТОЧКИ ЗАДАНИЯ ====================
     function createTopicCard(topic, mode, groupMap) {
       const gIds = getTopicGroupIds(topic);
       const imgSrc = getTopicImage(topic);
@@ -2396,26 +2183,13 @@
         img.src = imgSrc;
         img.alt = topic.title || "Фотография задания";
         img.loading = "lazy";
-        img.decoding = "async";
-        if (img.complete) {
-          img.classList.add("is-loaded");
-        } else {
-          img.addEventListener("load", () => img.classList.add("is-loaded"), { once: true });
-        }
         preview.appendChild(img);
 
         const pill = document.createElement("span");
         pill.className = "photo-overlay-pill";
-        pill.innerHTML = `
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-            <path d="M11 8v6"></path>
-            <path d="M8 11h6"></path>
-          </svg>
-          Открыть фото
-        `;
+        pill.textContent = "Открыть фото";
         preview.appendChild(pill);
+
         preview.addEventListener("click", () => openLightbox(imgSrc, topic.title || "Задание"));
         card.appendChild(preview);
       }
@@ -2461,29 +2235,29 @@
 
       if (mode === "student") {
         if (imgSrc) {
-          const viewBtn = document.createElement("button");
-          viewBtn.type = "button";
-          viewBtn.className = "btn btn-primary btn-sm";
-          viewBtn.textContent = "Открыть фото";
-          viewBtn.addEventListener("click", () => openLightbox(imgSrc, topic.title || "Задание"));
+          const openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "btn btn-primary btn-sm";
+          openBtn.textContent = "Открыть фото";
+          openBtn.addEventListener("click", () => openLightbox(imgSrc, topic.title || "Задание"));
 
           const dlBtn = document.createElement("button");
           dlBtn.type = "button";
           dlBtn.className = "btn btn-secondary btn-sm";
           dlBtn.textContent = "Скачать";
           dlBtn.addEventListener("click", () => {
-            const safeName = (topic.title || "zadanie").replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
-            triggerDownload(imgSrc, `${safeName}.jpg`);
+            const safe = (topic.title || "zadanie").replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
+            triggerDownload(imgSrc, `${safe}.jpg`);
           });
 
-          actions.appendChild(viewBtn);
+          actions.appendChild(openBtn);
           actions.appendChild(dlBtn);
         }
       } else {
         const editBtn = document.createElement("button");
         editBtn.type = "button";
         editBtn.className = "btn btn-secondary btn-sm";
-        editBtn.textContent = "Редактировать";
+        editBtn.textContent = "Изменить";
         editBtn.addEventListener("click", () => startEditTopic(topic));
 
         const delBtn = document.createElement("button");
@@ -2508,87 +2282,79 @@
       footer.appendChild(metaList);
       footer.appendChild(actions);
       card.appendChild(footer);
-
       return card;
     }
 
-    // ==================== УМНЫЙ РЕНДЕР (DOCUMENTFRAGMENT + КЭШ КЛЮЧЕЙ) ====================
+    // ==================== 8. ОБЩИЙ РЕНДЕР ====================
     function renderAll() {
       document.getElementById("tabTopicsCount").textContent = state.topics.length;
       document.getElementById("tabGroupsCount").textContent = state.groups.length;
 
+      const studentView = document.getElementById("studentView");
+      const teacherView = document.getElementById("teacherView");
+      const openCabinetBtn = document.getElementById("openCabinetBtn");
+      const backToPortalBtn = document.getElementById("backToPortalBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+
       if (state.isTeacherMode) {
-        document.getElementById("studentSection").classList.add("hidden");
-        document.getElementById("teacherSection").classList.remove("hidden");
-        document.getElementById("toggleModeLabelFull").textContent = "Режим студента";
-        document.getElementById("toggleModeLabelShort").textContent = "Студентам";
-        document.getElementById("headerLogoutBtn").classList.remove("hidden");
+        studentView.classList.add("hidden");
+        teacherView.classList.remove("hidden");
+        openCabinetBtn.classList.add("hidden");
+        backToPortalBtn.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
         renderTeacherCabinet();
       } else {
-        document.getElementById("teacherSection").classList.add("hidden");
-        document.getElementById("studentSection").classList.remove("hidden");
-        document.getElementById("toggleModeLabelFull").textContent = "Кабинет преподавателя";
-        document.getElementById("toggleModeLabelShort").textContent = "Кабинет";
-        document.getElementById("headerLogoutBtn").classList.toggle("hidden", !state.isTeacherUnlocked);
+        teacherView.classList.add("hidden");
+        studentView.classList.remove("hidden");
+        openCabinetBtn.classList.remove("hidden");
+        backToPortalBtn.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
         renderStudentView();
       }
     }
 
     function renderStudentView() {
       const scroller = document.getElementById("groupPillsScroller");
-      const skeleton = document.getElementById("studentSkeleton");
+      const loading = document.getElementById("studentLoading");
       const grid = document.getElementById("studentTopicsGrid");
       const emptyEl = document.getElementById("studentEmptyState");
+      const searchEmptyEl = document.getElementById("studentSearchEmptyState");
+      const groupBar = document.getElementById("selectedGroupBar");
 
       if (!state.loadedGroups || !state.loadedTopics) {
-        skeleton.classList.remove("hidden");
+        loading.classList.remove("hidden");
         grid.classList.add("hidden");
         emptyEl.classList.add("hidden");
+        searchEmptyEl.classList.add("hidden");
+        groupBar.classList.add("hidden");
         return;
       }
-      skeleton.classList.add("hidden");
+      loading.classList.add("hidden");
 
-      // Кэш пилюль групп
-      const pillsKey = `${state.groupsVersion}|${state.topicsVersion}|${state.selectedGroupId}`;
-      if (state.renderKeys.studentPills !== pillsKey) {
-        state.renderKeys.studentPills = pillsKey;
-        const frag = document.createDocumentFragment();
+      // Пилюли групп
+      const pillsFrag = document.createDocumentFragment();
+      const allPill = document.createElement("button");
+      allPill.type = "button";
+      allPill.className = "group-pill" + (state.selectedGroupId === "" ? " active" : "");
+      allPill.innerHTML = `<span>Все группы</span><span class="pill-count">${state.topics.length}</span>`;
+      allPill.addEventListener("click", () => selectStudentGroup(""));
+      pillsFrag.appendChild(allPill);
 
-        const allPill = document.createElement("button");
-        allPill.type = "button";
-        allPill.className = "group-pill" + (state.selectedGroupId === "" ? " active" : "");
-        allPill.innerHTML = `<span>Все группы</span><span class="pill-count">${state.topics.length}</span>`;
-        allPill.addEventListener("click", () => selectStudentGroup("", allPill));
-        frag.appendChild(allPill);
+      state.groups.forEach((g) => {
+        const count = state.topics.filter((t) => getTopicGroupIds(t).includes(g.id)).length;
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "group-pill" + (state.selectedGroupId === g.id ? " active" : "");
+        pill.innerHTML = `<span></span><span class="pill-count">${count}</span>`;
+        pill.querySelector("span").textContent = g.name;
+        pill.addEventListener("click", () => selectStudentGroup(g.id));
+        pillsFrag.appendChild(pill);
+      });
+      scroller.replaceChildren(pillsFrag);
 
-        let activePillEl = state.selectedGroupId === "" ? allPill : null;
-
-        state.groups.forEach((g) => {
-          const count = state.topics.filter((t) => getTopicGroupIds(t).includes(g.id)).length;
-          const pill = document.createElement("button");
-          pill.type = "button";
-          pill.className = "group-pill" + (state.selectedGroupId === g.id ? " active" : "");
-          pill.innerHTML = `<span></span><span class="pill-count">${count}</span>`;
-          pill.querySelector("span").textContent = g.name;
-          pill.addEventListener("click", () => selectStudentGroup(g.id, pill));
-          if (state.selectedGroupId === g.id) activePillEl = pill;
-          frag.appendChild(pill);
-        });
-
-        scroller.replaceChildren(frag);
-        if (activePillEl) {
-          activePillEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-        }
-      }
-
-      // Кэш списка заданий студента (не передекодируем base64, если ничего не менялось)
-      const topicsKey = `${state.groupsVersion}|${state.topicsVersion}|${state.selectedGroupId}|${state.studentSearch.trim().toLowerCase()}`;
-      if (state.renderKeys.studentTopics === topicsKey) return;
-      state.renderKeys.studentTopics = topicsKey;
-
+      // Фильтрация заданий
       const q = state.studentSearch.trim().toLowerCase();
       const groupMap = new Map(state.groups.map((g) => [g.id, g.name]));
-
       const filtered = state.topics.filter((t) => {
         const gIds = getTopicGroupIds(t);
         if (state.selectedGroupId && !gIds.includes(state.selectedGroupId)) return false;
@@ -2599,49 +2365,47 @@
         return title.includes(q) || desc.includes(q) || groupMatch;
       });
 
+      // Панель выбранной группы
       const selectedGroup = state.groups.find((g) => g.id === state.selectedGroupId);
       if (selectedGroup) {
         document.getElementById("selectedGroupAvatar").textContent = selectedGroup.name.slice(0, 3).toUpperCase();
         document.getElementById("selectedGroupName").textContent = `Группа ${selectedGroup.name}`;
-        document.getElementById("selectedGroupMeta").textContent = `Найдено заданий: ${filtered.length}`;
+        document.getElementById("selectedGroupMeta").textContent = `Заданий: ${filtered.length}`;
+        groupBar.classList.remove("hidden");
       } else {
-        document.getElementById("selectedGroupAvatar").textContent = "ВСЕ";
-        document.getElementById("selectedGroupName").textContent = "Все группы";
-        document.getElementById("selectedGroupMeta").textContent = `Всего заданий: ${filtered.length}`;
+        groupBar.classList.add("hidden");
       }
 
       if (filtered.length === 0) {
         grid.replaceChildren();
         grid.classList.add("hidden");
-        emptyEl.classList.remove("hidden");
+        if (q) {
+          emptyEl.classList.add("hidden");
+          searchEmptyEl.classList.remove("hidden");
+        } else {
+          searchEmptyEl.classList.add("hidden");
+          emptyEl.classList.remove("hidden");
+        }
         return;
       }
 
-      const frag = document.createDocumentFragment();
-      filtered.forEach((topic) => frag.appendChild(createTopicCard(topic, "student", groupMap)));
-      grid.replaceChildren(frag);
+      const cardsFrag = document.createDocumentFragment();
+      filtered.forEach((topic) => cardsFrag.appendChild(createTopicCard(topic, "student", groupMap)));
+      grid.replaceChildren(cardsFrag);
       emptyEl.classList.add("hidden");
+      searchEmptyEl.classList.add("hidden");
       grid.classList.remove("hidden");
     }
 
-    function selectStudentGroup(groupId, pillEl) {
+    function selectStudentGroup(groupId) {
       state.selectedGroupId = groupId;
       window.history.replaceState({}, "", getGroupUrl(groupId));
-      scheduleRender();
-      if (pillEl) {
-        pillEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      }
+      renderStudentView();
     }
 
-    // ==================== КАБИНЕТ ПРЕПОДАВАТЕЛЯ ====================
-    function updateTabIndicator() {
-      const idx = state.activeTab === "groups" ? 1 : state.activeTab === "settings" ? 2 : 0;
-      document.getElementById("segIndicator").style.transform = `translate3d(${idx * 100}%, 0, 0)`;
-    }
-
+    // ==================== 9. КАБИНЕТ ПРЕПОДАВАТЕЛЯ ====================
     function renderTeacherCabinet() {
-      updateTabIndicator();
-      document.querySelectorAll(".seg-tab").forEach((btn) => {
+      document.querySelectorAll(".cabinet-tab").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
       });
       document.getElementById("tabTopics").classList.toggle("hidden", state.activeTab !== "topics");
@@ -2658,10 +2422,6 @@
     }
 
     function renderTopicGroupCheckboxes() {
-      const key = `${state.groupsVersion}`;
-      if (state.renderKeys.topicCheckboxes === key) return;
-      state.renderKeys.topicCheckboxes = key;
-
       const container = document.getElementById("topicGroupsCheckboxes");
       const hint = document.getElementById("noGroupsHint");
       const checked = new Set(Array.from(container.querySelectorAll("input.group-cb:checked")).map((c) => c.value));
@@ -2710,10 +2470,6 @@
     }
 
     function renderAdminTopicsList() {
-      const key = `${state.groupsVersion}|${state.topicsVersion}|${state.adminGroupFilter}|${state.adminSearch.trim().toLowerCase()}`;
-      if (state.renderKeys.adminTopics === key) return;
-      state.renderKeys.adminTopics = key;
-
       const list = document.getElementById("adminTopicsList");
       const empty = document.getElementById("adminTopicsEmpty");
       const q = state.adminSearch.trim().toLowerCase();
@@ -2734,16 +2490,13 @@
         return;
       }
       empty.classList.add("hidden");
+
       const frag = document.createDocumentFragment();
       filtered.forEach((topic) => frag.appendChild(createTopicCard(topic, "teacher", groupMap)));
       list.replaceChildren(frag);
     }
 
     function renderAdminGroupsList() {
-      const key = `${state.groupsVersion}|${state.topicsVersion}`;
-      if (state.renderKeys.adminGroups === key) return;
-      state.renderKeys.adminGroups = key;
-
       const list = document.getElementById("adminGroupsList");
       const empty = document.getElementById("adminGroupsEmpty");
 
@@ -2805,7 +2558,7 @@
       list.replaceChildren(frag);
     }
 
-    // ==================== РЕДАКТИРОВАНИЕ ТЕМЫ ====================
+    // ==================== 10. РЕДАКТИРОВАНИЕ И ДОБАВЛЕНИЕ ====================
     function startEditTopic(topic) {
       state.editingTopicId = topic.id;
       state.pendingImage = getTopicImage(topic);
@@ -2816,7 +2569,7 @@
 
       document.getElementById("topicTitleInput").value = topic.title || "";
       document.getElementById("topicDescInput").value = topic.description || "";
-      document.getElementById("topicStatusSelect").value = normalizeStatusValue(topic.status);
+      document.getElementById("topicStatusSelect").value = normalizeStatusForSelect(topic.status);
       document.getElementById("topicDeadlineInput").value = topic.deadline || "";
       document.getElementById("topicSubmissionInput").value = topic.submissionType || "";
 
@@ -2833,7 +2586,7 @@
         document.getElementById("photoPreviewContainer").classList.add("hidden");
       }
 
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("topicFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function resetTopicForm() {
@@ -2847,7 +2600,6 @@
       document.querySelectorAll("#topicGroupsCheckboxes input.group-cb").forEach((cb) => (cb.checked = false));
     }
 
-    // ==================== АТОМАРНОЕ ДОБАВЛЕНИЕ 17 ГРУПП (WRITEBATCH) ====================
     async function addCollegeGroupsBatch() {
       const existing = new Set(state.groups.map((g) => normalizeGroupName(g.name)));
       const missing = COLLEGE_GROUPS.filter((name) => !existing.has(normalizeGroupName(name)));
@@ -2861,8 +2613,7 @@
         const batch = writeBatch(db);
         const now = Date.now();
         missing.forEach((name, i) => {
-          const ref = doc(groupsCol);
-          batch.set(ref, { name, createdAt: now + i });
+          batch.set(doc(groupsCol), { name, createdAt: now + i });
         });
         await batch.commit();
         showToast(`Добавлено групп: ${missing.length}`, "success");
@@ -2871,59 +2622,56 @@
       }
     }
 
-    // ==================== QR-КОД ====================
-    function getQrDataUrlFromBox(box, fallbackUrl) {
-      const canvas = box.querySelector("canvas");
-      if (canvas) return canvas.toDataURL("image/png");
-      const img = box.querySelector("img");
-      if (img && img.src) return img.src;
-      return `https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=${encodeURIComponent(fallbackUrl)}`;
+    // ==================== 11. СИНХРОННЫЙ ГЕНЕРАТОР QR НА CANVAS ====================
+    function renderQrToCanvas(canvas, text) {
+      const ctx = canvas.getContext("2d");
+      const size = canvas.width;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, size, size);
+
+      if (typeof window.qrcode !== "function") {
+        ctx.fillStyle = "#0F172A";
+        ctx.font = "14px Inter, sans-serif";
+        ctx.fillText("QR недоступен", 40, size / 2);
+        return canvas.toDataURL("image/png");
+      }
+
+      const qr = window.qrcode(0, "M");
+      qr.addData(text);
+      qr.make();
+
+      const count = qr.getModuleCount();
+      const quiet = 2;
+      const cell = size / (count + quiet * 2);
+
+      ctx.fillStyle = "#0F172A";
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              Math.floor((c + quiet) * cell),
+              Math.floor((r + quiet) * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+      return canvas.toDataURL("image/png");
     }
 
     function openQrModal(title, url) {
-      const box = document.getElementById("qrBoxWrap");
-      box.replaceChildren();
-
-      if (typeof window.QRCode === "function") {
-        try {
-          new window.QRCode(box, {
-            text: url,
-            width: 200,
-            height: 200,
-            colorDark: "#0F172A",
-            colorLight: "#FFFFFF",
-            correctLevel: window.QRCode.CorrectLevel.M
-          });
-        } catch (e) {
-          const img = document.createElement("img");
-          img.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}`;
-          img.alt = "QR-код";
-          box.appendChild(img);
-        }
-      } else {
-        const img = document.createElement("img");
-        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}`;
-        img.alt = "QR-код";
-        box.appendChild(img);
-      }
-
-      state.currentQr = { title, url, dataUrl: "" };
-      setTimeout(() => {
-        state.currentQr.dataUrl = getQrDataUrlFromBox(box, url);
-      }, 50);
-
+      const canvas = document.getElementById("qrCanvas");
+      const dataUrl = renderQrToCanvas(canvas, url);
+      state.currentQr = { title, url, dataUrl };
       document.getElementById("qrModalTitle").textContent = title;
       document.getElementById("qrUrlText").textContent = url;
-      document.getElementById("qrModal").classList.remove("hidden");
+      openModal("qrModal");
     }
 
     function downloadQrPosterPng() {
-      const { title, url } = state.currentQr;
-      const box = document.getElementById("qrBoxWrap");
-      const qrSrc = state.currentQr.dataUrl || getQrDataUrlFromBox(box, url);
-
+      const { title, url, dataUrl } = state.currentQr;
       const qrImg = new Image();
-      qrImg.crossOrigin = "anonymous";
       qrImg.onload = () => {
         const canvas = document.createElement("canvas");
         canvas.width = 900;
@@ -2955,7 +2703,7 @@
         ctx.font = "600 25px Inter, Arial, sans-serif";
         ctx.fillText("Преподаватель: Дудорова Римма Юриковна", canvas.width / 2, 260);
 
-        ctx.strokeStyle = "rgba(99, 102, 241, 0.22)";
+        ctx.strokeStyle = "rgba(99, 102, 241, 0.25)";
         ctx.lineWidth = 3;
         ctx.strokeRect(210, 320, 480, 480);
         ctx.drawImage(qrImg, 225, 335, 450, 450);
@@ -2974,179 +2722,99 @@
         triggerDownload(canvas.toDataURL("image/png"), `QR_${safe}.png`);
         showToast("Постер PNG сохранён!", "success");
       };
-      qrImg.onerror = () => showToast("Не удалось сформировать PNG-постер", "error");
-      qrImg.src = qrSrc;
+      qrImg.src = dataUrl;
     }
 
     function printQrA4() {
-      const { title, url } = state.currentQr;
-      const box = document.getElementById("qrBoxWrap");
-      const qrSrc = state.currentQr.dataUrl || getQrDataUrlFromBox(box, url);
+      const { title, url, dataUrl } = state.currentQr;
       document.getElementById("printTitle").textContent = title;
-      document.getElementById("printQrImg").src = qrSrc;
+      document.getElementById("printQrImg").src = dataUrl;
       document.getElementById("printUrl").textContent = url;
       window.print();
     }
 
-    // ==================== GPU ЛАЙТБОКС (PINCH + PAN + DOUBLE-TAP + SWIPE-DOWN) ====================
-    const lb = {
-      modal: document.getElementById("lightboxModal"),
-      stage: document.getElementById("lightboxStage"),
-      img: document.getElementById("lightboxImg"),
-      scale: 1,
-      x: 0,
-      y: 0,
-      src: "",
-      name: "zadanie",
-      dragging: false,
-      startX: 0,
-      startY: 0,
-      pinchDist: 0,
-      pinchScale: 1,
-      lastTap: 0
-    };
-
-    function applyLbTransform(smooth = true) {
-      lb.img.classList.toggle("smooth-transform", smooth);
-      lb.img.style.transform = `translate3d(${lb.x}px, ${lb.y}px, 0) scale(${lb.scale})`;
-      document.getElementById("lightboxZoomResetBtn").textContent = `${Math.round(lb.scale * 100)}%`;
+    // ==================== 12. ПРОСМОТР ФОТО (LIGHTBOX — ПРЕДСКАЗУЕМЫЙ ЗУМ) ====================
+    function applyLightboxScale() {
+      const img = document.getElementById("lightboxImg");
+      img.style.transform = `scale(${state.lightbox.scale})`;
+      document.getElementById("lightboxZoomResetBtn").textContent = `${Math.round(state.lightbox.scale * 100)}%`;
     }
 
     function openLightbox(src, title) {
-      lb.src = src;
-      lb.name = (title || "zadanie").replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
-      lb.scale = 1;
-      lb.x = 0;
-      lb.y = 0;
-      lb.img.src = src;
+      state.lightbox.src = src;
+      state.lightbox.name = (title || "zadanie").replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
+      state.lightbox.scale = 1;
       document.getElementById("lightboxTitle").textContent = title || "Задание";
-      applyLbTransform(false);
-      lb.modal.classList.remove("hidden");
+      document.getElementById("lightboxImg").src = src;
+      applyLightboxScale();
+      openModal("lightboxModal");
     }
 
-    function closeLightbox() {
-      lb.modal.classList.add("hidden");
-    }
-
-    lb.stage.addEventListener("touchstart", (e) => {
-      if (e.touches.length === 2) {
-        lb.dragging = false;
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        lb.pinchDist = Math.hypot(dx, dy);
-        lb.pinchScale = lb.scale;
-      } else if (e.touches.length === 1) {
-        const now = Date.now();
-        if (now - lb.lastTap < 280) {
-          lb.scale = lb.scale > 1.1 ? 1 : 2.2;
-          lb.x = 0;
-          lb.y = 0;
-          applyLbTransform(true);
-          lb.lastTap = 0;
-          return;
-        }
-        lb.lastTap = now;
-        lb.dragging = true;
-        lb.startX = e.touches[0].clientX - lb.x;
-        lb.startY = e.touches[0].clientY - lb.y;
+    document.getElementById("lightboxImg").addEventListener("click", () => {
+      const now = Date.now();
+      if (now - state.lightbox.lastTap < 300) {
+        state.lightbox.scale = state.lightbox.scale > 1.1 ? 1 : 2;
+        applyLightboxScale();
+        state.lightbox.lastTap = 0;
+      } else {
+        state.lightbox.lastTap = now;
       }
-    }, { passive: true });
-
-    lb.stage.addEventListener("touchmove", (e) => {
-      if (e.touches.length === 2 && lb.pinchDist > 0) {
-        e.preventDefault();
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        const dist = Math.hypot(dx, dy);
-        lb.scale = Math.min(4, Math.max(1, +(lb.pinchScale * (dist / lb.pinchDist)).toFixed(2)));
-        if (lb.scale === 1) { lb.x = 0; lb.y = 0; }
-        applyLbTransform(false);
-      } else if (e.touches.length === 1 && lb.dragging) {
-        e.preventDefault();
-        const nx = e.touches[0].clientX - lb.startX;
-        const ny = e.touches[0].clientY - lb.startY;
-        if (lb.scale > 1) {
-          lb.x = nx;
-          lb.y = ny;
-        } else {
-          lb.x = 0;
-          lb.y = Math.max(0, ny);
-        }
-        applyLbTransform(false);
-      }
-    }, { passive: false });
-
-    lb.stage.addEventListener("touchend", () => {
-      if (lb.scale === 1 && lb.y > 110) {
-        closeLightbox();
-      } else if (lb.scale === 1 && lb.y !== 0) {
-        lb.y = 0;
-        applyLbTransform(true);
-      }
-      lb.dragging = false;
-      lb.pinchDist = 0;
-    }, { passive: true });
-
-    lb.img.addEventListener("dblclick", () => {
-      lb.scale = lb.scale > 1.1 ? 1 : 2;
-      lb.x = 0;
-      lb.y = 0;
-      applyLbTransform(true);
     });
 
     document.getElementById("lightboxZoomInBtn").addEventListener("click", () => {
-      lb.scale = Math.min(4, +(lb.scale + 0.4).toFixed(2));
-      applyLbTransform(true);
+      state.lightbox.scale = Math.min(3, +(state.lightbox.scale + 0.5).toFixed(1));
+      applyLightboxScale();
     });
     document.getElementById("lightboxZoomOutBtn").addEventListener("click", () => {
-      lb.scale = Math.max(1, +(lb.scale - 0.4).toFixed(2));
-      if (lb.scale === 1) { lb.x = 0; lb.y = 0; }
-      applyLbTransform(true);
+      state.lightbox.scale = Math.max(1, +(state.lightbox.scale - 0.5).toFixed(1));
+      applyLightboxScale();
     });
     document.getElementById("lightboxZoomResetBtn").addEventListener("click", () => {
-      lb.scale = 1;
-      lb.x = 0;
-      lb.y = 0;
-      applyLbTransform(true);
+      state.lightbox.scale = 1;
+      applyLightboxScale();
     });
     document.getElementById("lightboxDownloadBtn").addEventListener("click", () => {
-      if (lb.src) triggerDownload(lb.src, `${lb.name}.jpg`);
+      if (state.lightbox.src) triggerDownload(state.lightbox.src, `${state.lightbox.name}.jpg`);
     });
-    document.getElementById("lightboxCloseBtn").addEventListener("click", closeLightbox);
+    document.getElementById("lightboxCloseBtn").addEventListener("click", () => closeModal("lightboxModal"));
 
-    // ==================== ОБРАБОТЧИКИ СОБЫТИЙ ====================
+    // ==================== 13. ОБРАБОТЧИКИ СОБЫТИЙ ====================
     document.getElementById("brandHomeBtn").addEventListener("click", () => {
       state.isTeacherMode = false;
       selectStudentGroup("");
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    document.getElementById("toggleModeBtn").addEventListener("click", () => {
-      if (state.isTeacherMode) {
-        state.isTeacherMode = false;
-        scheduleRender();
-        return;
-      }
+    document.getElementById("openCabinetBtn").addEventListener("click", () => {
       if (state.isTeacherUnlocked) {
         state.isTeacherMode = true;
-        scheduleRender();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "instant" });
       } else {
         document.getElementById("loginErrorText").classList.add("hidden");
         document.getElementById("loginPasswordInput").value = "";
-        document.getElementById("loginModal").classList.remove("hidden");
-        setTimeout(() => document.getElementById("loginPasswordInput").focus(), 60);
+        openModal("loginModal");
       }
     });
 
-    document.getElementById("headerLogoutBtn").addEventListener("click", () => {
+    document.getElementById("backToPortalBtn").addEventListener("click", () => {
+      state.isTeacherMode = false;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
       state.isTeacherUnlocked = false;
       state.isTeacherMode = false;
       sessionStorage.removeItem("nkti_teacher_unlocked");
-      scheduleRender();
+      renderAll();
       showToast("Вы вышли из кабинета", "info");
     });
 
-    document.getElementById("closeLoginModalBtn").addEventListener("click", () => {
-      document.getElementById("loginModal").classList.add("hidden");
+    document.getElementById("closeLoginModalBtn").addEventListener("click", () => closeModal("loginModal"));
+    document.getElementById("loginModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeModal("loginModal");
     });
 
     document.getElementById("loginForm").addEventListener("submit", (e) => {
@@ -3156,55 +2824,50 @@
         state.isTeacherUnlocked = true;
         state.isTeacherMode = true;
         sessionStorage.setItem("nkti_teacher_unlocked", "1");
-        document.getElementById("loginModal").classList.add("hidden");
-        scheduleRender();
+        closeModal("loginModal");
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "instant" });
         showToast("Добро пожаловать, Римма Юриковна!", "success");
       } else {
         document.getElementById("loginErrorText").classList.remove("hidden");
       }
     });
 
-    // Поиск студента с debounce 120ms
+    // Поиск студента (debounce 150ms)
     const studentSearchInput = document.getElementById("studentSearchInput");
-    const clearStudentSearchBtn = document.getElementById("clearStudentSearchBtn");
-    const debouncedStudentSearch = debounce((val) => {
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const debouncedSearch = debounce((val) => {
       state.studentSearch = val;
-      scheduleRender();
-    }, 120);
+      renderStudentView();
+    }, 150);
 
     studentSearchInput.addEventListener("input", (e) => {
-      clearStudentSearchBtn.classList.toggle("hidden", !e.target.value);
-      debouncedStudentSearch(e.target.value);
+      clearSearchBtn.classList.toggle("hidden", !e.target.value);
+      debouncedSearch(e.target.value);
     });
 
-    clearStudentSearchBtn.addEventListener("click", () => {
+    function resetStudentSearch() {
       state.studentSearch = "";
       studentSearchInput.value = "";
-      clearStudentSearchBtn.classList.add("hidden");
-      scheduleRender();
-      studentSearchInput.focus();
+      clearSearchBtn.classList.add("hidden");
+      renderStudentView();
+    }
+
+    clearSearchBtn.addEventListener("click", resetStudentSearch);
+    document.getElementById("resetSearchBtn").addEventListener("click", resetStudentSearch);
+
+    document.getElementById("groupShareBtn").addEventListener("click", () => {
+      const g = state.groups.find((x) => x.id === state.selectedGroupId);
+      if (g) shareLink(`История · НКТИ — Группа ${g.name}`, getGroupUrl(g.id));
     });
 
-    document.getElementById("studentQrBtn").addEventListener("click", () => {
+    document.getElementById("groupQrBtn").addEventListener("click", () => {
       const g = state.groups.find((x) => x.id === state.selectedGroupId);
-      if (g) {
-        openQrModal(`Группа ${g.name}`, getGroupUrl(g.id));
-      } else {
-        openQrModal("Учебный портал «История — НКТИ»", getBaseUrl());
-      }
-    });
-
-    document.getElementById("studentShareBtn").addEventListener("click", () => {
-      const g = state.groups.find((x) => x.id === state.selectedGroupId);
-      if (g) {
-        shareLink(`История · НКТИ — Группа ${g.name}`, getGroupUrl(g.id));
-      } else {
-        shareLink("История · НКТИ (г. Нижнекамск)", getBaseUrl());
-      }
+      if (g) openQrModal(`Группа ${g.name}`, getGroupUrl(g.id));
     });
 
     // Вкладки кабинета
-    document.querySelectorAll(".seg-tab").forEach((btn) => {
+    document.querySelectorAll(".cabinet-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeTab = btn.dataset.tab;
         renderTeacherCabinet();
@@ -3306,7 +2969,7 @@
     const debouncedAdminSearch = debounce((val) => {
       state.adminSearch = val;
       renderAdminTopicsList();
-    }, 120);
+    }, 150);
 
     document.getElementById("adminTopicSearchInput").addEventListener("input", (e) => {
       debouncedAdminSearch(e.target.value);
@@ -3324,7 +2987,7 @@
 
       const norm = normalizeGroupName(name);
       if (state.groups.some((g) => normalizeGroupName(g.name) === norm)) {
-        return showToast("Такая группа уже есть в списке", "info");
+        return showToast("Такая группа уже есть", "info");
       }
 
       try {
@@ -3339,7 +3002,7 @@
     document.getElementById("addCollegeGroupsTabBtn").addEventListener("click", addCollegeGroupsBatch);
     document.getElementById("addCollegeGroupsSettingsBtn").addEventListener("click", addCollegeGroupsBatch);
     document.getElementById("portalQrBtn").addEventListener("click", () => {
-      openQrModal("Учебный портал «История — НКТИ»", getBaseUrl());
+      openQrModal("Все группы", getBaseUrl());
     });
 
     document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
@@ -3356,7 +3019,7 @@
       }
     });
 
-    // Атомарная загрузка демо-данных через writeBatch
+    // Загрузка демо-данных через writeBatch
     document.getElementById("loadDemoBtn").addEventListener("click", async () => {
       showToast("Загружаем демо-данные...", "info");
       try {
@@ -3394,7 +3057,7 @@
         batch.set(doc(topicsCol), {
           title: "Реформы Петра I и создание Российской империи",
           description: "Составить сравнительную таблицу основных преобразований первой четверти XVIII века.",
-          status: "deadline",
+          status: "soon",
           deadline: "До 18 декабря",
           submissionType: "Фото в чат / тетрадь",
           groupIds: [bas26, op26],
@@ -3428,17 +3091,21 @@
       }
     });
 
-    // Модалки и свайп-закрытие
+    // Подтверждение удаления и QR-модалка
     document.getElementById("closeConfirmModalBtn").addEventListener("click", closeConfirm);
     document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirm);
+    document.getElementById("confirmModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeConfirm();
+    });
     document.getElementById("confirmOkBtn").addEventListener("click", async () => {
       const fn = state.pendingConfirm;
       closeConfirm();
       if (fn) await fn();
     });
 
-    document.getElementById("closeQrModalBtn").addEventListener("click", () => {
-      document.getElementById("qrModal").classList.add("hidden");
+    document.getElementById("closeQrModalBtn").addEventListener("click", () => closeModal("qrModal"));
+    document.getElementById("qrModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeModal("qrModal");
     });
     document.getElementById("downloadQrPngBtn").addEventListener("click", downloadQrPosterPng);
     document.getElementById("printQrBtn").addEventListener("click", printQrA4);
@@ -3446,11 +3113,7 @@
       if (state.currentQr.url) copyToClipboard(state.currentQr.url);
     });
 
-    attachSheetSwipe("loginModal", () => document.getElementById("loginModal").classList.add("hidden"));
-    attachSheetSwipe("confirmModal", closeConfirm);
-    attachSheetSwipe("qrModal", () => document.getElementById("qrModal").classList.add("hidden"));
-
-    // Старт
+    // Запуск
     loadPassword();
     initRealtime();
   </script>
