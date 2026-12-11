@@ -8,26 +8,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ==================== ЦВЕТОВАЯ СИСТЕМА И ПЕРЕМЕННЫЕ ==================== */
+    /* ==================== ДИЗАЙН-ТОКЕНЫ И GPU-ОПТИМИЗАЦИЯ ==================== */
     :root {
-      --bg-gradient: linear-gradient(180deg, #EEF2FF 0%, #F8FAFC 35%, #F1F5F9 100%);
-      --glass-bg: rgba(255, 255, 255, 0.92);
-      --glass-border: rgba(99, 102, 241, 0.14);
-      --glass-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(79, 70, 229, 0.04);
-      --glass-shadow-hover: 0 12px 28px -6px rgba(79, 70, 229, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --bg-page: linear-gradient(180deg, #EEF2FF 0%, #F8FAFC 35%, #F1F5F9 100%);
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --card-border: rgba(99, 102, 241, 0.14);
+      --card-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(79, 70, 229, 0.04);
 
       --accent-gradient: linear-gradient(135deg, #4F46E5 0%, #6366F1 50%, #7C3AED 100%);
-      --accent-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 20px -4px rgba(79, 70, 229, 0.35);
-      --accent-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 12px 24px -4px rgba(79, 70, 229, 0.45);
+      --accent-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 18px -6px rgba(79, 70, 229, 0.36);
 
       --text-primary: #0F172A;
       --text-secondary: #475569;
       --text-muted: #64748B;
 
       --accent: #4F46E5;
-      --accent-soft: #EEF2FF;
-      --accent-border: rgba(99, 102, 241, 0.24);
-
       --danger: #DC2626;
       --danger-soft: #FEF2F2;
       --danger-border: #FECACA;
@@ -39,11 +34,15 @@
 
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-display: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     html, body {
@@ -54,9 +53,9 @@
       font-size: 15px;
       line-height: 1.55;
       color: var(--text-primary);
-      background: var(--bg-gradient);
-      background-attachment: fixed;
+      background: var(--bg-page);
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
       overflow-x: hidden;
     }
 
@@ -66,23 +65,24 @@
       flex-direction: column;
     }
 
-    /* Деликатное индиго-лавандовое свечение в верхней части экрана */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0 0 auto 0;
-      height: 520px;
+    /* Статичное верхнее радиальное свечение без fixed (не тормозит скролл) */
+    .top-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 460px;
       background: radial-gradient(
-        ellipse 85% 45% at 50% -10%,
+        ellipse 85% 50% at 50% -12%,
         rgba(99, 102, 241, 0.18),
-        rgba(124, 58, 237, 0.08) 45%,
+        rgba(124, 58, 237, 0.07) 48%,
         transparent 75%
       );
       pointer-events: none;
       z-index: 0;
     }
 
-    body > * {
+    body > *:not(.top-glow) {
       position: relative;
       z-index: 1;
     }
@@ -102,7 +102,9 @@
       border: none;
       background: none;
       color: inherit;
+      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     button:disabled {
@@ -135,16 +137,15 @@
       text-align: center;
     }
 
-    /* ==================== АДАПТИВНАЯ ШАПКА (360px+) ==================== */
+    /* ==================== ШАПКА (ЛЁГКИЙ BLUR ТОЛЬКО ЗДЕСЬ) ==================== */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid rgba(99, 102, 241, 0.12);
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
     }
 
     .header-inner {
@@ -172,6 +173,11 @@
       min-width: 0;
       flex: 1;
       padding: 2px 0;
+      transition: transform 0.18s var(--spring);
+    }
+
+    .brand:active {
+      transform: scale(0.98);
     }
 
     .brand-icon {
@@ -179,19 +185,12 @@
       height: 42px;
       border-radius: 13px;
       background: var(--accent-gradient);
-      background-size: 160% 160%;
       color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: var(--accent-shadow);
       flex-shrink: 0;
-      transition: transform 0.22s var(--ease), background-position 0.3s var(--ease);
-    }
-
-    .brand:hover .brand-icon {
-      transform: translateY(-1px);
-      background-position: 100% 50%;
     }
 
     .brand-text {
@@ -211,7 +210,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Десктопная подпись ФИО внутри brand-text */
     .brand-sub-desktop {
       font-size: 13px;
       font-weight: 500;
@@ -223,7 +221,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Мобильная плашка ФИО на всю ширину под верхней строкой */
     .header-teacher-mobile {
       display: none;
       align-items: center;
@@ -250,44 +247,19 @@
     }
 
     @media (max-width: 479px) {
-      .header-inner {
-        padding: 10px 14px;
-      }
-      .brand-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 11px;
-      }
-      .brand-title {
-        font-size: 15.5px;
-      }
-      .brand-sub-desktop {
-        display: none;
-      }
-      .header-teacher-mobile {
-        display: flex;
-      }
-      .btn-label-full {
-        display: none;
-      }
-      .btn-label-short {
-        display: inline;
-      }
-      .header-logout-text {
-        display: none;
-      }
-      .header-actions .btn {
-        min-height: 40px;
-        padding: 0 14px;
-        font-size: 13.5px;
-      }
-      .header-actions .btn-logout-compact {
-        width: 40px;
-        padding: 0;
-      }
+      .header-inner { padding: 10px 14px; }
+      .brand-icon { width: 38px; height: 38px; border-radius: 11px; }
+      .brand-title { font-size: 15.5px; }
+      .brand-sub-desktop { display: none; }
+      .header-teacher-mobile { display: flex; }
+      .btn-label-full { display: none; }
+      .btn-label-short { display: inline; }
+      .header-logout-text { display: none; }
+      .header-actions .btn { min-height: 44px; padding: 0 14px; font-size: 13.5px; }
+      .header-actions .btn-logout-compact { width: 44px; padding: 0; }
     }
 
-    /* ==================== КНОПКИ С ПРЕМИАЛЬНЫМИ ГРАДИЕНТАМИ ==================== */
+    /* ==================== КНОПКИ (ТОЛЬКО GPU TRANSFORM/OPACITY) ==================== */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -300,38 +272,29 @@
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background-position 0.35s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+      transition: transform 0.18s var(--spring), opacity 0.18s var(--spring);
+      will-change: transform;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate3d(0, -1px, 0);
     }
 
     .btn:active:not(:disabled) {
-      transform: translateY(0) scale(0.98);
+      transform: scale(0.97);
     }
 
     .btn-primary {
       background: var(--accent-gradient);
-      background-size: 160% 160%;
-      background-position: 0% 50%;
       color: #FFFFFF;
       box-shadow: var(--accent-shadow);
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background-position: 100% 50%;
-      transform: translateY(-1px);
-      box-shadow: var(--accent-shadow-hover);
-    }
-
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.92);
+      background: #FFFFFF;
       color: var(--text-primary);
       border: 1px solid rgba(99, 102, 241, 0.16);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: #FFFFFF;
-      border-color: rgba(99, 102, 241, 0.32);
-      transform: translateY(-1px);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
     .btn-soft {
@@ -340,20 +303,10 @@
       border: 1px solid rgba(99, 102, 241, 0.22);
     }
 
-    .btn-soft:hover:not(:disabled) {
-      background: linear-gradient(135deg, #E0E7FF 0%, #C7D2FE 100%);
-      transform: translateY(-1px);
-    }
-
     .btn-danger {
       background: var(--danger-soft);
       color: var(--danger);
       border: 1px solid var(--danger-border);
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background: #FEE2E2;
-      transform: translateY(-1px);
     }
 
     .btn-ghost {
@@ -361,13 +314,8 @@
       color: var(--text-secondary);
     }
 
-    .btn-ghost:hover:not(:disabled) {
-      background: rgba(99, 102, 241, 0.08);
-      color: var(--accent);
-    }
-
     .btn-sm {
-      min-height: 40px;
+      min-height: 44px;
       padding: 0 14px;
       font-size: 13.5px;
       border-radius: 11px;
@@ -377,27 +325,25 @@
       width: 100%;
     }
 
-    /* ==================== ОСНОВНОЙ КОНТЕЙНЕР И МАТОВОЕ СТЕКЛО ==================== */
+    /* ==================== КОНТЕЙНЕР И КАРТОЧКИ ==================== */
     .main-container {
       width: 100%;
       max-width: 1040px;
       margin: 0 auto;
-      padding: 24px 16px 52px;
+      padding: 22px 16px 52px;
       flex: 1;
     }
 
-    .glass-card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--glass-border);
+    .surface-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-xl);
       padding: 22px;
-      box-shadow: var(--glass-shadow);
+      box-shadow: var(--card-shadow);
     }
 
     .section-head {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .section-title {
@@ -413,18 +359,18 @@
       color: var(--text-secondary);
     }
 
-    /* ==================== ИНПУТЫ И ПОИСК (БЕЗ ОБРЕЗАНИЯ И ЗУМА) ==================== */
+    /* ==================== ПОИСК И ИНПУТЫ ==================== */
     .input, .textarea, .select {
       width: 100%;
       min-height: 44px;
       padding: 10px 16px;
       border-radius: 13px;
       border: 1px solid rgba(99, 102, 241, 0.18);
-      background: rgba(255, 255, 255, 0.95);
+      background: #FFFFFF;
       color: var(--text-primary);
-      font-size: 16px; /* Предотвращает авто-зум на iOS/Android */
+      font-size: 16px;
       line-height: 1.4;
-      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+      transition: border-color 0.18s ease;
     }
 
     .input {
@@ -440,15 +386,9 @@
       text-overflow: ellipsis;
     }
 
-    .input:hover, .textarea:hover, .select:hover {
-      border-color: rgba(99, 102, 241, 0.34);
-    }
-
     .input:focus, .textarea:focus, .select:focus {
       outline: none;
-      background: #FFFFFF;
       border-color: var(--accent);
-      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
     }
 
     .textarea {
@@ -473,42 +413,41 @@
 
     .search-input {
       padding-left: 42px;
-      padding-right: 44px;
-      box-shadow: var(--glass-shadow);
+      padding-right: 46px;
+      box-shadow: var(--card-shadow);
     }
 
     .search-clear-btn {
       position: absolute;
-      right: 6px;
+      right: 4px;
       top: 50%;
       transform: translateY(-50%);
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       color: var(--text-muted);
-      background: transparent;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: transform 0.16s var(--spring), opacity 0.16s ease;
     }
 
-    .search-clear-btn:hover {
-      background: rgba(99, 102, 241, 0.1);
-      color: var(--accent);
+    .search-clear-btn:active {
+      transform: translateY(-50%) scale(0.92);
     }
 
-    /* ==================== ГОРИЗОНТАЛЬНАЯ ЛЕНТА ПИЛЮЛЬ ГРУПП ==================== */
+    /* ==================== ЛЕНТА ПИЛЮЛЬ ГРУПП ==================== */
     .pills-scroller {
       display: flex;
       flex-wrap: nowrap;
       gap: 8px;
       overflow-x: auto;
       padding: 6px 2px 10px;
-      margin: 14px -2px 0;
+      margin: 12px -2px 0;
       scrollbar-width: none;
       -ms-overflow-style: none;
       -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
     }
 
     .pills-scroller::-webkit-scrollbar {
@@ -522,36 +461,27 @@
       min-height: 44px;
       padding: 0 16px;
       border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       color: var(--text-secondary);
       font-size: 14px;
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-      transition: all 0.22s var(--ease);
+      scroll-snap-align: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      transition: transform 0.18s var(--spring), opacity 0.18s ease;
     }
 
-    .group-pill:hover {
-      border-color: rgba(99, 102, 241, 0.35);
-      color: var(--accent);
-      background: #FFFFFF;
-      transform: translateY(-1px);
+    .group-pill:active {
+      transform: scale(0.96);
     }
 
     .group-pill.active {
       background: var(--accent-gradient);
-      background-size: 160% 160%;
       border-color: transparent;
       color: #FFFFFF;
       box-shadow: var(--accent-shadow);
-    }
-
-    .group-pill.active:hover {
-      background-position: 100% 50%;
-      color: #FFFFFF;
     }
 
     .pill-count {
@@ -559,7 +489,7 @@
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(99, 102, 241, 0.09);
+      background: rgba(99, 102, 241, 0.1);
       color: #4338CA;
     }
 
@@ -568,21 +498,19 @@
       color: #FFFFFF;
     }
 
-    /* ==================== ПАНЕЛЬ ДЕЙСТВИЙ ВЫБРАННОЙ ГРУППЫ ==================== */
+    /* ==================== ПАНЕЛЬ ВЫБРАННОЙ ГРУППЫ ==================== */
     .group-action-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-lg);
       padding: 16px 20px;
       margin-top: 12px;
-      box-shadow: var(--glass-shadow);
+      box-shadow: var(--card-shadow);
     }
 
     .group-bar-left {
@@ -627,7 +555,7 @@
       flex-wrap: wrap;
     }
 
-    /* ==================== КАРТОЧКИ ЗАДАНИЙ ==================== */
+    /* ==================== КАРТОЧКИ ЗАДАНИЙ (CONTENT-VISIBILITY + CLS=0) ==================== */
     .topics-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -636,23 +564,22 @@
     }
 
     .topic-card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-xl);
       padding: 22px;
-      box-shadow: var(--glass-shadow);
+      box-shadow: var(--card-shadow);
       display: flex;
       flex-direction: column;
       gap: 14px;
-      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
+      content-visibility: auto;
+      contain-intrinsic-size: 0 340px;
+      contain: layout style;
+      transition: transform 0.22s var(--spring);
     }
 
     .topic-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--glass-shadow-hover);
-      border-color: rgba(99, 102, 241, 0.26);
+      transform: translate3d(0, -2px, 0);
     }
 
     .topic-card-top {
@@ -670,7 +597,6 @@
       flex-wrap: wrap;
     }
 
-    /* Пастельные градиентные бейджи групп и статусов */
     .group-badge {
       display: inline-flex;
       align-items: center;
@@ -741,24 +667,33 @@
       line-height: 1.55;
     }
 
+    /* CLS = 0: фиксированное соотношение сторон и плавное проявление */
     .topic-photo-preview {
       position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
       border-radius: 14px;
       overflow: hidden;
       border: 1px solid rgba(99, 102, 241, 0.14);
-      background: #F8FAFC;
+      background: #EEF2FF;
       cursor: zoom-in;
     }
 
     .topic-photo-preview img {
       width: 100%;
-      max-height: 360px;
+      height: 100%;
       object-fit: cover;
-      transition: transform 0.35s var(--ease);
+      opacity: 0;
+      transition: opacity 0.28s ease, transform 0.3s var(--spring);
+      will-change: transform, opacity;
     }
 
-    .topic-photo-preview:hover img {
-      transform: scale(1.015);
+    .topic-photo-preview img.is-loaded {
+      opacity: 1;
+    }
+
+    .topic-photo-preview:hover img.is-loaded {
+      transform: scale(1.02);
     }
 
     .photo-overlay-pill {
@@ -770,11 +705,11 @@
       gap: 6px;
       padding: 7px 13px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.8);
       color: #FFFFFF;
       font-size: 12.5px;
       font-weight: 600;
+      pointer-events: none;
     }
 
     .topic-card-footer {
@@ -814,15 +749,13 @@
       flex-wrap: wrap;
     }
 
-    /* ==================== КАБИНЕТ ПРЕПОДАВАТЕЛЯ ==================== */
+    /* ==================== КАБИНЕТ И СКОЛЬЗЯЩИЙ ИНДИКАТОР ВКЛАДОК ==================== */
     .teacher-header-card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-xl);
       padding: 20px 22px;
-      box-shadow: var(--glass-shadow);
+      box-shadow: var(--card-shadow);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -845,20 +778,38 @@
     }
 
     .segmented-tabs {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: rgba(226, 232, 240, 0.65);
-      backdrop-filter: blur(8px);
+      gap: 4px;
+      background: rgba(226, 232, 240, 0.72);
       padding: 5px;
       border-radius: 15px;
       margin-bottom: 20px;
       border: 1px solid rgba(99, 102, 241, 0.1);
     }
 
+    .seg-indicator {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 3);
+      height: calc(100% - 10px);
+      border-radius: 11px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.28s var(--spring);
+      will-change: transform;
+      pointer-events: none;
+      z-index: 0;
+    }
+
     .seg-tab {
+      position: relative;
+      z-index: 1;
       min-height: 44px;
-      padding: 0 10px;
+      padding: 0 8px;
       border-radius: 11px;
       font-size: 13.5px;
       font-weight: 600;
@@ -867,17 +818,15 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: all 0.2s var(--ease);
+      transition: color 0.2s ease, transform 0.16s var(--spring);
     }
 
-    .seg-tab:hover {
-      color: var(--text-primary);
+    .seg-tab:active {
+      transform: scale(0.97);
     }
 
     .seg-tab.active {
-      background: #FFFFFF;
       color: var(--accent);
-      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
     }
 
     .seg-count {
@@ -897,7 +846,7 @@
     .form-section {
       padding: 18px;
       border-radius: var(--radius-md);
-      background: rgba(248, 250, 252, 0.85);
+      background: #F8FAFC;
       border: 1px solid rgba(99, 102, 241, 0.12);
       margin-bottom: 16px;
     }
@@ -952,7 +901,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      min-height: 40px;
+      min-height: 44px;
       padding: 0 13px;
       border-radius: 11px;
       background: #FFFFFF;
@@ -962,12 +911,7 @@
       color: var(--text-secondary);
       cursor: pointer;
       user-select: none;
-      transition: all 0.18s var(--ease);
-    }
-
-    .group-chip-label:hover {
-      border-color: rgba(99, 102, 241, 0.4);
-      color: var(--accent);
+      touch-action: manipulation;
     }
 
     .group-chip-label input {
@@ -983,19 +927,17 @@
       color: #3730A3;
     }
 
-    /* Дропзона фото */
     .dropzone {
       position: relative;
       border: 2px dashed rgba(99, 102, 241, 0.32);
       border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.9);
+      background: #FFFFFF;
       padding: 24px 16px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.2s var(--ease);
     }
 
-    .dropzone:hover, .dropzone.dragover {
+    .dropzone.dragover {
       border-color: var(--accent);
       background: #EEF2FF;
     }
@@ -1021,17 +963,8 @@
       margin-bottom: 10px;
     }
 
-    .dropzone-title {
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .dropzone-sub {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
+    .dropzone-title { font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
+    .dropzone-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
 
     .photo-preview-card {
       margin-top: 12px;
@@ -1042,7 +975,7 @@
       padding: 12px;
       border-radius: 13px;
       background: #FFFFFF;
-      border: 1px solid var(--glass-border);
+      border: 1px solid var(--card-border);
     }
 
     .photo-preview-thumb {
@@ -1050,7 +983,7 @@
       height: 82px;
       border-radius: 10px;
       object-fit: cover;
-      border: 1px solid var(--glass-border);
+      border: 1px solid var(--card-border);
       flex-shrink: 0;
     }
 
@@ -1061,9 +994,8 @@
     }
 
     .admin-group-row {
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
       padding: 14px 18px;
       display: flex;
@@ -1071,7 +1003,9 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      box-shadow: var(--glass-shadow);
+      box-shadow: var(--card-shadow);
+      content-visibility: auto;
+      contain-intrinsic-size: 0 76px;
     }
 
     .inline-form {
@@ -1104,7 +1038,7 @@
       border-color: var(--danger-border);
     }
 
-    /* ==================== СКЕЛЕТОНЫ И ПУСТЫЕ СОСТОЯНИЯ ==================== */
+    /* ==================== GPU-СКЕЛЕТОНЫ (TRANSFORM TRANSLATEX) ==================== */
     .skeleton-stack {
       display: flex;
       flex-direction: column;
@@ -1113,28 +1047,35 @@
     }
 
     .skeleton-card {
-      height: 148px;
+      position: relative;
+      height: 170px;
       border-radius: var(--radius-xl);
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.7) 25%, rgba(238, 242, 255, 0.9) 50%, rgba(255, 255, 255, 0.7) 75%);
-      background-size: 200% 100%;
-      border: 1px solid var(--glass-border);
-      animation: shimmer 1.4s infinite;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
     }
 
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
+    .skeleton-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(238, 242, 255, 0.85) 50%, transparent 100%);
+      transform: translate3d(-100%, 0, 0);
+      animation: gpuShimmer 1.3s infinite linear;
+      will-change: transform;
+    }
+
+    @keyframes gpuShimmer {
+      to { transform: translate3d(100%, 0, 0); }
     }
 
     .empty-state {
       text-align: center;
       padding: 40px 20px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-xl);
-      box-shadow: var(--glass-shadow);
+      box-shadow: var(--card-shadow);
       color: var(--text-muted);
       margin-top: 16px;
     }
@@ -1151,36 +1092,26 @@
       margin-bottom: 12px;
     }
 
-    .empty-state h3 {
-      font-size: 17px;
-      color: var(--text-primary);
-      margin-bottom: 4px;
-    }
+    .empty-state h3 { font-size: 17px; color: var(--text-primary); margin-bottom: 4px; }
+    .empty-state p { margin: 0; font-size: 14px; }
 
-    .empty-state p {
-      margin: 0;
-      font-size: 14px;
-    }
-
-    /* ==================== МОДАЛКИ / BOTTOM SHEET ==================== */
+    /* ==================== МОДАЛКИ / BOTTOM SHEET СО СВАЙПОМ ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.48);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 70;
-      animation: fadeIn 0.18s var(--ease);
+      opacity: 1;
+      transition: opacity 0.2s ease;
     }
 
     .modal-sheet {
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-xl);
       width: 100%;
       max-width: 440px;
@@ -1188,16 +1119,25 @@
       overflow-y: auto;
       padding: 24px;
       box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.25);
-      animation: popIn 0.22s var(--ease);
+      transform: translate3d(0, 0, 0);
+      animation: popIn 0.24s var(--spring);
+      will-change: transform;
+    }
+
+    .sheet-handle-zone {
+      display: none;
+      padding: 4px 0 14px;
+      margin-top: -8px;
+      cursor: grab;
+      touch-action: none;
     }
 
     .sheet-handle {
-      display: none;
-      width: 40px;
+      width: 42px;
       height: 4px;
       border-radius: 999px;
       background: #CBD5E1;
-      margin: -8px auto 16px;
+      margin: 0 auto;
     }
 
     @media (max-width: 639px) {
@@ -1208,27 +1148,22 @@
       .modal-sheet {
         max-width: 100%;
         border-radius: 22px 22px 0 0;
-        padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
-        animation: slideUp 0.26s var(--ease);
+        padding: 16px 18px calc(24px + env(safe-area-inset-bottom));
+        animation: slideUp 0.28s var(--spring);
       }
-      .sheet-handle {
+      .sheet-handle-zone {
         display: block;
       }
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
     @keyframes popIn {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+      from { opacity: 0; transform: scale(0.95) translate3d(0, 10px, 0); }
+      to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
     }
 
     @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+      from { transform: translate3d(0, 100%, 0); }
+      to { transform: translate3d(0, 0, 0); }
     }
 
     .modal-header {
@@ -1239,31 +1174,25 @@
       margin-bottom: 16px;
     }
 
-    .modal-title {
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
+    .modal-title { font-size: 19px; font-weight: 800; color: var(--text-primary); }
 
     .close-btn {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 11px;
       background: #F1F5F9;
       color: var(--text-secondary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.16s var(--spring);
     }
 
-    .close-btn:hover {
-      background: #E2E8F0;
-      color: var(--text-primary);
-    }
+    .close-btn:active { transform: scale(0.92); }
 
     .qr-card-preview {
       background: linear-gradient(180deg, #F8FAFC 0%, #EEF2FF 100%);
-      border: 1px solid var(--glass-border);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
       padding: 18px;
       text-align: center;
@@ -1277,7 +1206,7 @@
       padding: 12px;
       background: #FFFFFF;
       border-radius: 14px;
-      border: 1px solid var(--glass-border);
+      border: 1px solid var(--card-border);
       margin: 12px 0;
       min-width: 224px;
       min-height: 224px;
@@ -1294,39 +1223,45 @@
       color: var(--text-muted);
       word-break: break-all;
       background: #FFFFFF;
-      border: 1px solid var(--glass-border);
+      border: 1px solid var(--card-border);
       border-radius: 10px;
       padding: 8px 10px;
     }
 
-    /* ==================== ЛАЙТБОКС ==================== */
+    /* ==================== GPU ЛАЙТБОКС (PINCH + PAN + SWIPE) ==================== */
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.95);
       z-index: 90;
       display: flex;
       flex-direction: column;
       animation: fadeIn 0.18s ease;
+      touch-action: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     .lightbox-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 12px 16px;
       background: rgba(15, 23, 42, 0.85);
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       color: #FFFFFF;
       flex-wrap: wrap;
+      z-index: 2;
     }
 
     .lightbox-title {
       font-size: 14.5px;
       font-weight: 600;
-      max-width: 45%;
+      max-width: 44%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1340,33 +1275,31 @@
     }
 
     .lb-btn {
-      min-height: 38px;
+      min-height: 40px;
       padding: 0 12px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       color: #FFFFFF;
       font-size: 13px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: transform 0.16s var(--spring);
     }
 
-    .lb-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    .lb-btn-accent {
-      background: var(--accent-gradient);
-    }
+    .lb-btn:active { transform: scale(0.95); }
+    .lb-btn-accent { background: var(--accent-gradient); }
 
     .lightbox-stage {
       flex: 1;
-      overflow: auto;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
+      position: relative;
+      touch-action: none;
     }
 
     .lightbox-img {
@@ -1374,16 +1307,21 @@
       max-height: 100%;
       border-radius: 10px;
       transform-origin: center center;
-      transition: transform 0.2s var(--ease);
-      cursor: zoom-in;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
-    /* ==================== TOAST УВЕДОМЛЕНИЯ ==================== */
+    .lightbox-img.smooth-transform {
+      transition: transform 0.24s var(--spring);
+    }
+
+    /* ==================== TOASTS ==================== */
     .toast-container {
       position: fixed;
       left: 50%;
       bottom: 24px;
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 0, 0);
       z-index: 100;
       display: flex;
       flex-direction: column;
@@ -1400,9 +1338,9 @@
       border-radius: 13px;
       font-size: 14px;
       font-weight: 500;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.26);
       text-align: center;
-      animation: popIn 0.2s var(--ease);
+      animation: popIn 0.22s var(--spring);
     }
 
     .toast.success { background: #047857; }
@@ -1411,8 +1349,7 @@
     /* ==================== ПОДВАЛ ==================== */
     .site-footer {
       border-top: 1px solid rgba(99, 102, 241, 0.12);
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.85);
       padding: 20px 16px;
       text-align: center;
       font-size: 13px;
@@ -1420,14 +1357,10 @@
     }
 
     /* ==================== ПЕЧАТЬ А4 ==================== */
-    #printArea {
-      display: none;
-    }
+    #printArea { display: none; }
 
     @media print {
-      body::before, body > *:not(#printArea) {
-        display: none !important;
-      }
+      body > *:not(#printArea) { display: none !important; }
       #printArea {
         display: flex !important;
         flex-direction: column;
@@ -1449,46 +1382,31 @@
         letter-spacing: 0.08em;
         margin-bottom: 10px;
       }
-      .print-title {
-        font-family: "Manrope", sans-serif;
-        font-size: 36px;
-        font-weight: 800;
-        margin: 0 0 10px;
-      }
-      .print-teacher {
-        font-size: 18px;
-        font-weight: 600;
-        color: #475569;
-        margin: 0 0 28px;
-      }
-      .print-qr {
-        width: 320px;
-        height: 320px;
-        margin: 0 auto 24px;
-      }
-      .print-hint {
-        font-size: 18px;
-        font-weight: 600;
-        margin: 0 0 8px;
-      }
-      .print-url {
-        font-size: 13px;
-        color: #64748B;
-        word-break: break-all;
-      }
+      .print-title { font-family: "Manrope", sans-serif; font-size: 36px; font-weight: 800; margin: 0 0 10px; }
+      .print-teacher { font-size: 18px; font-weight: 600; color: #475569; margin: 0 0 28px; }
+      .print-qr { width: 320px; height: 320px; margin: 0 auto 24px; }
+      .print-hint { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+      .print-url { font-size: 13px; color: #64748B; word-break: break-all; }
     }
 
     @media (max-width: 479px) {
-      .glass-card, .topic-card {
-        padding: 18px;
-      }
-      .section-title {
-        font-size: 22px;
+      .surface-card, .topic-card { padding: 18px; }
+      .section-title { font-size: 22px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
       }
     }
   </style>
 </head>
 <body>
+  <div class="top-glow" aria-hidden="true"></div>
+
   <!-- Предупреждение о локальном открытии -->
   <div id="localProtocolBanner" class="local-banner hidden">
     <strong>Внимание:</strong> файл открыт напрямую из памяти устройства. Для работы облачной базы откройте сайт по ссылке <strong>GitHub Pages</strong>.
@@ -1530,7 +1448,7 @@
         </div>
       </div>
 
-      <!-- Отдельная мобильная строка для ФИО (полностью читается на 360px без обрезания) -->
+      <!-- Отдельная мобильная строка для ФИО (без обрезания на 360px) -->
       <div class="header-teacher-mobile">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
@@ -1550,7 +1468,7 @@
         <p class="section-subtitle">Выберите свою группу в ленте ниже, чтобы увидеть темы, сроки сдачи и фотографии заданий.</p>
       </div>
 
-      <!-- Поиск с кнопкой очистки -->
+      <!-- Поиск с debounce и очисткой -->
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1570,7 +1488,7 @@
       <!-- Горизонтальная лента пилюль групп -->
       <div id="groupPillsScroller" class="pills-scroller" role="tablist" aria-label="Выбор группы"></div>
 
-      <!-- Панель действий для выбранной группы или всего портала -->
+      <!-- Панель действий для выбранной группы -->
       <div id="groupActionBar" class="group-action-bar">
         <div class="group-bar-left">
           <div id="selectedGroupAvatar" class="group-avatar">ВСЕ</div>
@@ -1603,13 +1521,13 @@
         </div>
       </div>
 
-      <!-- Скелетон -->
+      <!-- GPU-скелетон -->
       <div id="studentSkeleton" class="skeleton-stack">
         <div class="skeleton-card"></div>
         <div class="skeleton-card"></div>
       </div>
 
-      <!-- Карточки заданий -->
+      <!-- Список карточек заданий -->
       <div id="studentTopicsGrid" class="topics-grid hidden"></div>
 
       <!-- Пустое состояние -->
@@ -1641,31 +1559,31 @@
         </div>
       </div>
 
-      <!-- Вкладки кабинета -->
+      <!-- Вкладки со скользящим GPU-индикатором -->
       <div class="segmented-tabs" role="tablist">
-        <button type="button" class="seg-tab active" data-tab="topics">
+        <div id="segIndicator" class="seg-indicator" aria-hidden="true"></div>
+        <button type="button" class="seg-tab active" data-tab="topics" data-index="0">
           <span>Темы и задания</span>
           <span id="tabTopicsCount" class="seg-count">0</span>
         </button>
-        <button type="button" class="seg-tab" data-tab="groups">
+        <button type="button" class="seg-tab" data-tab="groups" data-index="1">
           <span>Группы и QR</span>
           <span id="tabGroupsCount" class="seg-count">0</span>
         </button>
-        <button type="button" class="seg-tab" data-tab="settings">
+        <button type="button" class="seg-tab" data-tab="settings" data-index="2">
           <span>Настройки</span>
         </button>
       </div>
 
       <!-- ВКЛАДКА 1: ТЕМЫ И ЗАДАНИЯ -->
       <div id="tabTopics">
-        <div class="glass-card" style="margin-bottom: 22px;">
+        <div class="surface-card" style="margin-bottom: 22px;">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap;">
             <h3 id="topicFormHeading" style="font-size: 18px; font-weight: 800;">Новое задание</h3>
             <button id="cancelEditTopicBtn" type="button" class="btn btn-secondary btn-sm hidden">Отмена редактирования</button>
           </div>
 
           <form id="topicForm">
-            <!-- Блок 1: Основное -->
             <div class="form-section">
               <div class="form-section-title">1. Основное</div>
               <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -1680,7 +1598,6 @@
               </div>
             </div>
 
-            <!-- Блок 2: Детали и статус -->
             <div class="form-section">
               <div class="form-section-title">2. Статус и сроки</div>
               <div class="form-grid-3">
@@ -1703,7 +1620,6 @@
               </div>
             </div>
 
-            <!-- Блок 3: Для каких групп -->
             <div class="form-section">
               <div class="form-section-title">3. Для каких групп *</div>
               <div class="group-chips-toolbar">
@@ -1716,7 +1632,6 @@
               </p>
             </div>
 
-            <!-- Блок 4: Фотография задания -->
             <div class="form-section">
               <div class="form-section-title">4. Фотография задания</div>
               <div id="photoDropzone" class="dropzone">
@@ -1748,7 +1663,6 @@
           </form>
         </div>
 
-        <!-- Список опубликованных заданий -->
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
           <h3 style="font-size: 18px; font-weight: 800;">Опубликованные задания</h3>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; flex: 1; max-width: 460px;">
@@ -1775,7 +1689,7 @@
       <!-- ВКЛАДКА 2: ГРУППЫ И QR -->
       <div id="tabGroups" class="hidden">
         <div class="form-grid-2" style="margin-bottom: 16px;">
-          <div class="glass-card">
+          <div class="surface-card">
             <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Общий QR-код портала</h3>
             <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
               Ведёт на главную страницу портала — удобно распечатать на А4 и повесить в аудитории.
@@ -1785,10 +1699,10 @@
             </button>
           </div>
 
-          <div class="glass-card">
+          <div class="surface-card">
             <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Все группы НКТИ (17 групп)</h3>
             <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
-              Добавит сразу все 17 групп колледжа в один клик с защитой от дубликатов.
+              Добавит сразу все 17 групп колледжа за 1 запрос с защитой от дубликатов.
             </p>
             <button id="addCollegeGroupsTabBtn" type="button" class="btn btn-soft btn-sm">
               Добавить группы колледжа
@@ -1796,7 +1710,7 @@
           </div>
         </div>
 
-        <div class="glass-card" style="margin-bottom: 18px;">
+        <div class="surface-card" style="margin-bottom: 18px;">
           <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 12px;">Добавить группу вручную</h3>
           <form id="addGroupForm" class="inline-form">
             <input id="newGroupNameInput" type="text" class="input" required maxlength="32" placeholder="Например: БАС-26" />
@@ -1815,7 +1729,7 @@
       <!-- ВКЛАДКА 3: НАСТРОЙКИ -->
       <div id="tabSettings" class="hidden">
         <div class="form-grid-2">
-          <div class="glass-card">
+          <div class="surface-card">
             <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Пароль кабинета преподавателя</h3>
             <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
               Стандартный пароль: <strong>1234</strong>. Новый пароль сохраняется в облачной базе Firestore.
@@ -1824,12 +1738,12 @@
               <input id="newPasswordInput" type="text" class="input" required minlength="3" maxlength="24" placeholder="Введите новый пароль" />
               <button type="submit" class="btn btn-primary">Сохранить</button>
             </form>
-            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--glass-border); font-size: 13px; color: var(--text-muted);">
-              Облачная база: <strong>Firebase Firestore (college-75aa7)</strong>
+            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--card-border); font-size: 13px; color: var(--text-muted);">
+              Облачная база: <strong>Firebase Firestore (college-75aa7)</strong> · Оффлайн-кэш активен
             </div>
           </div>
 
-          <div class="glass-card">
+          <div class="surface-card">
             <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Быстрый старт</h3>
             <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
               Заполните портал группами колледжа или тестовыми заданиями в один клик.
@@ -1865,10 +1779,10 @@
     История — НКТИ (г. Нижнекамск) · Преподаватель: <strong>Дудорова Римма Юриковна</strong>
   </footer>
 
-  <!-- ==================== МОДАЛКА: ВХОД ПРЕПОДАВАТЕЛЯ ==================== -->
+  <!-- ==================== МОДАЛКА: ВХОД ==================== -->
   <div id="loginModal" class="modal-backdrop hidden">
     <div class="modal-sheet">
-      <div class="sheet-handle"></div>
+      <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
       <div class="modal-header">
         <h3 class="modal-title">Вход в кабинет</h3>
         <button id="closeLoginModalBtn" type="button" class="close-btn" aria-label="Закрыть">
@@ -1894,7 +1808,7 @@
   <!-- ==================== МОДАЛКА: ПОДТВЕРЖДЕНИЕ ==================== -->
   <div id="confirmModal" class="modal-backdrop hidden">
     <div class="modal-sheet" style="max-width: 390px;">
-      <div class="sheet-handle"></div>
+      <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
       <div class="modal-header">
         <h3 id="confirmModalTitle" class="modal-title">Подтверждение</h3>
         <button id="closeConfirmModalBtn" type="button" class="close-btn" aria-label="Закрыть">
@@ -1915,7 +1829,7 @@
   <!-- ==================== МОДАЛКА: QR-КОД ==================== -->
   <div id="qrModal" class="modal-backdrop hidden">
     <div class="modal-sheet">
-      <div class="sheet-handle"></div>
+      <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
       <div class="modal-header">
         <h3 class="modal-title">QR-код для студентов</h3>
         <button id="closeQrModalBtn" type="button" class="close-btn" aria-label="Закрыть">
@@ -1948,7 +1862,7 @@
     </div>
   </div>
 
-  <!-- ==================== ЛАЙТБОКС ПРОСМОТРА ФОТО ==================== -->
+  <!-- ==================== ЛАЙТБОКС ==================== -->
   <div id="lightboxModal" class="lightbox hidden">
     <div class="lightbox-bar">
       <div id="lightboxTitle" class="lightbox-title">Задание</div>
@@ -1960,8 +1874,8 @@
         <button id="lightboxCloseBtn" type="button" class="lb-btn">Закрыть</button>
       </div>
     </div>
-    <div class="lightbox-stage">
-      <img id="lightboxImg" class="lightbox-img" alt="Фотография задания" />
+    <div id="lightboxStage" class="lightbox-stage">
+      <img id="lightboxImg" class="lightbox-img smooth-transform" alt="Фотография задания" />
     </div>
   </div>
 
@@ -1979,12 +1893,15 @@
   <div id="toastContainer" class="toast-container"></div>
 
   <!-- Библиотека QRCode.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 
-  <!-- Логика приложения и Firebase Firestore -->
+  <!-- Логика приложения и Firebase Firestore с оффлайн-кэшем -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
       getFirestore,
       collection,
       doc,
@@ -1993,12 +1910,13 @@
       addDoc,
       updateDoc,
       deleteDoc,
+      writeBatch,
       onSnapshot,
       query,
       orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ==================== ПОДКЛЮЧЕНИЕ К FIREBASE ====================
+    // ==================== FIREBASE + ОФФЛАЙН-КЭШ ====================
     const firebaseConfig = {
       apiKey: "AIzaSyBHLg7KQ-NDbV6mDLolQ3TE05LveY-Uf5Y",
       authDomain: "college-75aa7.firebaseapp.com",
@@ -2009,7 +1927,15 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+    } catch (cacheErr) {
+      console.warn("Persistent cache fallback:", cacheErr);
+      db = getFirestore(app);
+    }
 
     const groupsCol = collection(db, "groups");
     const topicsCol = collection(db, "topics");
@@ -2028,10 +1954,12 @@
       done: { label: "Проверено", cls: "status-checked" }
     };
 
-    // ==================== СОСТОЯНИЕ ====================
+    // ==================== СОСТОЯНИЕ И КЭШ РЕНДЕРА ====================
     const state = {
       groups: [],
       topics: [],
+      groupsVersion: 0,
+      topicsVersion: 0,
       loadedGroups: false,
       loadedTopics: false,
       password: "1234",
@@ -2046,9 +1974,14 @@
       pendingImage: "",
       currentQr: { title: "", url: "", dataUrl: "" },
       pendingConfirm: null,
-      lightboxZoom: 1,
-      lightboxSrc: "",
-      lightboxName: "zadanie"
+      renderKeys: {
+        studentPills: "",
+        studentTopics: "",
+        adminTopics: "",
+        adminGroups: "",
+        topicCheckboxes: ""
+      },
+      rafId: 0
     };
 
     if (window.location.protocol === "content:" || window.location.protocol === "file:") {
@@ -2056,13 +1989,29 @@
     }
 
     // ==================== УТИЛИТЫ ====================
+    function debounce(fn, ms) {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), ms);
+      };
+    }
+
+    function scheduleRender() {
+      if (state.rafId) return;
+      state.rafId = requestAnimationFrame(() => {
+        state.rafId = 0;
+        renderAll();
+      });
+    }
+
     function showToast(message, type = "info") {
       const container = document.getElementById("toastContainer");
       const el = document.createElement("div");
       el.className = "toast" + (type === "success" ? " success" : type === "error" ? " error" : "");
       el.textContent = message;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      setTimeout(() => el.remove(), 3000);
     }
 
     function setDbStatus(ok, text) {
@@ -2078,8 +2027,8 @@
         setDbStatus(false, "Нет доступа (Rules)");
         showToast("Доступ к базе закрыт правилами Firebase (Rules).", "error");
       } else if (code === "unavailable") {
-        setDbStatus(false, "Нет сети");
-        showToast("Нет соединения с базой данных. Проверьте интернет.", "error");
+        setDbStatus(false, "Оффлайн-режим");
+        showToast("Нет соединения с сетью. Показаны сохранённые данные.", "info");
       } else {
         showToast("Ошибка работы с базой данных. Попробуйте ещё раз.", "error");
       }
@@ -2172,6 +2121,55 @@
       state.pendingConfirm = null;
     }
 
+    // ==================== СВАЙП ВНИЗ ДЛЯ ЗАКРЫТИЯ BOTTOM-SHEET ====================
+    function attachSheetSwipe(modalId, onClose) {
+      const modal = document.getElementById(modalId);
+      const sheet = modal.querySelector(".modal-sheet");
+      const handle = modal.querySelector(".sheet-handle-zone");
+      if (!sheet || !handle) return;
+
+      let startY = 0;
+      let deltaY = 0;
+      let dragging = false;
+
+      handle.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        startY = e.touches[0].clientY;
+        deltaY = 0;
+        dragging = true;
+        sheet.style.transition = "none";
+      }, { passive: true });
+
+      handle.addEventListener("touchmove", (e) => {
+        if (!dragging) return;
+        deltaY = Math.max(0, e.touches[0].clientY - startY);
+        sheet.style.transform = `translate3d(0, ${deltaY}px, 0)`;
+      }, { passive: true });
+
+      const finish = () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+        if (deltaY > 90) {
+          sheet.style.transform = "translate3d(0, 100%, 0)";
+          setTimeout(() => {
+            onClose();
+            sheet.style.transform = "";
+            sheet.style.transition = "";
+          }, 200);
+        } else {
+          sheet.style.transform = "translate3d(0, 0, 0)";
+          setTimeout(() => {
+            sheet.style.transform = "";
+            sheet.style.transition = "";
+          }, 240);
+        }
+      };
+
+      handle.addEventListener("touchend", finish, { passive: true });
+      handle.addEventListener("touchcancel", finish, { passive: true });
+    }
+
     // ==================== СЖАТИЕ ФОТО ЧЕРЕЗ CANVAS (< 700 КБ) ====================
     function compressImageFile(file) {
       return new Promise((resolve, reject) => {
@@ -2240,7 +2238,7 @@
     function createDemoCardImage(title, points) {
       const canvas = document.createElement("canvas");
       canvas.width = 960;
-      canvas.height = 660;
+      canvas.height = 600;
       const ctx = canvas.getContext("2d");
 
       const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -2250,39 +2248,39 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(28, 28, canvas.width - 56, canvas.height - 56);
+      ctx.fillRect(26, 26, canvas.width - 52, canvas.height - 52);
       ctx.strokeStyle = "rgba(99, 102, 241, 0.22)";
       ctx.lineWidth = 4;
-      ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+      ctx.strokeRect(26, 26, canvas.width - 52, canvas.height - 52);
 
-      const headerGrad = ctx.createLinearGradient(28, 28, canvas.width - 28, 106);
+      const headerGrad = ctx.createLinearGradient(26, 26, canvas.width - 26, 102);
       headerGrad.addColorStop(0, "#4F46E5");
       headerGrad.addColorStop(1, "#7C3AED");
       ctx.fillStyle = headerGrad;
-      ctx.fillRect(28, 28, canvas.width - 56, 78);
+      ctx.fillRect(26, 26, canvas.width - 52, 74);
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "bold 22px Inter, Arial, sans-serif";
-      ctx.fillText("ИСТОРИЯ · НКТИ (Г. НИЖНЕКАМСК)", 60, 75);
+      ctx.font = "bold 21px Inter, Arial, sans-serif";
+      ctx.fillText("ИСТОРИЯ · НКТИ (Г. НИЖНЕКАМСК)", 56, 71);
 
       ctx.fillStyle = "#0F172A";
-      ctx.font = "bold 34px Manrope, Arial, sans-serif";
-      wrapText(ctx, title, 60, 160, canvas.width - 120, 44);
+      ctx.font = "bold 32px Manrope, Arial, sans-serif";
+      wrapText(ctx, title, 56, 152, canvas.width - 112, 42);
 
       ctx.fillStyle = "#4F46E5";
-      ctx.font = "bold 19px Inter, Arial, sans-serif";
-      ctx.fillText("Вопросы к заданию:", 60, 260);
+      ctx.font = "bold 18px Inter, Arial, sans-serif";
+      ctx.fillText("Вопросы к заданию:", 56, 244);
 
       ctx.fillStyle = "#334155";
-      ctx.font = "23px Inter, Arial, sans-serif";
-      let y = 308;
+      ctx.font = "22px Inter, Arial, sans-serif";
+      let y = 290;
       points.forEach((p, idx) => {
-        y = wrapText(ctx, `${idx + 1}. ${p}`, 60, y, canvas.width - 120, 34) + 16;
+        y = wrapText(ctx, `${idx + 1}. ${p}`, 56, y, canvas.width - 112, 32) + 14;
       });
 
       ctx.fillStyle = "#64748B";
-      ctx.font = "19px Inter, Arial, sans-serif";
-      ctx.fillText("Преподаватель: Дудорова Римма Юриковна", 60, canvas.height - 54);
+      ctx.font = "18px Inter, Arial, sans-serif";
+      ctx.fillText("Преподаватель: Дудорова Римма Юриковна", 56, canvas.height - 50);
 
       return canvas.toDataURL("image/jpeg", 0.78);
     }
@@ -2305,6 +2303,7 @@
         query(groupsCol, orderBy("createdAt", "asc")),
         (snap) => {
           state.groups = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          state.groupsVersion++;
           state.loadedGroups = true;
           setDbStatus(true, "База подключена");
 
@@ -2312,11 +2311,11 @@
           if (urlGroup && !state.selectedGroupId && state.groups.some((g) => g.id === urlGroup)) {
             state.selectedGroupId = urlGroup;
           }
-          renderAll();
+          scheduleRender();
         },
         (err) => {
           state.loadedGroups = true;
-          renderAll();
+          scheduleRender();
           handleFirestoreError(err);
         }
       );
@@ -2325,21 +2324,21 @@
         query(topicsCol, orderBy("createdAt", "desc")),
         (snap) => {
           state.topics = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          state.topicsVersion++;
           state.loadedTopics = true;
           setDbStatus(true, "База подключена");
-          renderAll();
+          scheduleRender();
         },
         (err) => {
           state.loadedTopics = true;
-          renderAll();
+          scheduleRender();
           handleFirestoreError(err);
         }
       );
     }
 
     // ==================== КАРТОЧКА ЗАДАНИЯ ====================
-    function createTopicCard(topic, mode) {
-      const groupMap = new Map(state.groups.map((g) => [g.id, g.name]));
+    function createTopicCard(topic, mode, groupMap) {
       const gIds = getTopicGroupIds(topic);
       const imgSrc = getTopicImage(topic);
       const st = STATUS_MAP[topic.status] || STATUS_MAP.active;
@@ -2347,7 +2346,6 @@
       const card = document.createElement("article");
       card.className = "topic-card";
 
-      // Верх
       const top = document.createElement("div");
       top.className = "topic-card-top";
 
@@ -2376,7 +2374,6 @@
       top.appendChild(dateEl);
       card.appendChild(top);
 
-      // Центр
       const content = document.createElement("div");
       const titleEl = document.createElement("h3");
       titleEl.className = "topic-title";
@@ -2391,7 +2388,6 @@
       }
       card.appendChild(content);
 
-      // Превью фото
       if (imgSrc) {
         const preview = document.createElement("div");
         preview.className = "topic-photo-preview";
@@ -2400,6 +2396,12 @@
         img.src = imgSrc;
         img.alt = topic.title || "Фотография задания";
         img.loading = "lazy";
+        img.decoding = "async";
+        if (img.complete) {
+          img.classList.add("is-loaded");
+        } else {
+          img.addEventListener("load", () => img.classList.add("is-loaded"), { once: true });
+        }
         preview.appendChild(img);
 
         const pill = document.createElement("span");
@@ -2418,7 +2420,6 @@
         card.appendChild(preview);
       }
 
-      // Низ (футер)
       const footer = document.createElement("div");
       footer.className = "topic-card-footer";
 
@@ -2511,7 +2512,7 @@
       return card;
     }
 
-    // ==================== ОТРИСОВКА ====================
+    // ==================== УМНЫЙ РЕНДЕР (DOCUMENTFRAGMENT + КЭШ КЛЮЧЕЙ) ====================
     function renderAll() {
       document.getElementById("tabTopicsCount").textContent = state.topics.length;
       document.getElementById("tabGroupsCount").textContent = state.groups.length;
@@ -2547,29 +2548,46 @@
       }
       skeleton.classList.add("hidden");
 
-      // Лента пилюль
-      scroller.innerHTML = "";
-      const allPill = document.createElement("button");
-      allPill.type = "button";
-      allPill.className = "group-pill" + (state.selectedGroupId === "" ? " active" : "");
-      allPill.innerHTML = `<span>Все группы</span><span class="pill-count">${state.topics.length}</span>`;
-      allPill.addEventListener("click", () => selectStudentGroup(""));
-      scroller.appendChild(allPill);
+      // Кэш пилюль групп
+      const pillsKey = `${state.groupsVersion}|${state.topicsVersion}|${state.selectedGroupId}`;
+      if (state.renderKeys.studentPills !== pillsKey) {
+        state.renderKeys.studentPills = pillsKey;
+        const frag = document.createDocumentFragment();
 
-      state.groups.forEach((g) => {
-        const count = state.topics.filter((t) => getTopicGroupIds(t).includes(g.id)).length;
-        const pill = document.createElement("button");
-        pill.type = "button";
-        pill.className = "group-pill" + (state.selectedGroupId === g.id ? " active" : "");
-        pill.innerHTML = `<span></span><span class="pill-count">${count}</span>`;
-        pill.querySelector("span").textContent = g.name;
-        pill.addEventListener("click", () => selectStudentGroup(g.id));
-        scroller.appendChild(pill);
-      });
+        const allPill = document.createElement("button");
+        allPill.type = "button";
+        allPill.className = "group-pill" + (state.selectedGroupId === "" ? " active" : "");
+        allPill.innerHTML = `<span>Все группы</span><span class="pill-count">${state.topics.length}</span>`;
+        allPill.addEventListener("click", () => selectStudentGroup("", allPill));
+        frag.appendChild(allPill);
 
-      // Фильтрация
+        let activePillEl = state.selectedGroupId === "" ? allPill : null;
+
+        state.groups.forEach((g) => {
+          const count = state.topics.filter((t) => getTopicGroupIds(t).includes(g.id)).length;
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "group-pill" + (state.selectedGroupId === g.id ? " active" : "");
+          pill.innerHTML = `<span></span><span class="pill-count">${count}</span>`;
+          pill.querySelector("span").textContent = g.name;
+          pill.addEventListener("click", () => selectStudentGroup(g.id, pill));
+          if (state.selectedGroupId === g.id) activePillEl = pill;
+          frag.appendChild(pill);
+        });
+
+        scroller.replaceChildren(frag);
+        if (activePillEl) {
+          activePillEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+      }
+
+      // Кэш списка заданий студента (не передекодируем base64, если ничего не менялось)
+      const topicsKey = `${state.groupsVersion}|${state.topicsVersion}|${state.selectedGroupId}|${state.studentSearch.trim().toLowerCase()}`;
+      if (state.renderKeys.studentTopics === topicsKey) return;
+      state.renderKeys.studentTopics = topicsKey;
+
       const q = state.studentSearch.trim().toLowerCase();
-      const groupMap = new Map(state.groups.map((g) => [g.id, g.name.toLowerCase()]));
+      const groupMap = new Map(state.groups.map((g) => [g.id, g.name]));
 
       const filtered = state.topics.filter((t) => {
         const gIds = getTopicGroupIds(t);
@@ -2577,11 +2595,10 @@
         if (!q) return true;
         const title = String(t.title || "").toLowerCase();
         const desc = String(t.description || "").toLowerCase();
-        const groupMatch = gIds.some((id) => (groupMap.get(id) || "").includes(q));
+        const groupMatch = gIds.some((id) => (groupMap.get(id) || "").toLowerCase().includes(q));
         return title.includes(q) || desc.includes(q) || groupMatch;
       });
 
-      // Инфо-панель выбранной группы / портала
       const selectedGroup = state.groups.find((g) => g.id === state.selectedGroupId);
       if (selectedGroup) {
         document.getElementById("selectedGroupAvatar").textContent = selectedGroup.name.slice(0, 3).toUpperCase();
@@ -2593,26 +2610,37 @@
         document.getElementById("selectedGroupMeta").textContent = `Всего заданий: ${filtered.length}`;
       }
 
-      grid.innerHTML = "";
       if (filtered.length === 0) {
+        grid.replaceChildren();
         grid.classList.add("hidden");
         emptyEl.classList.remove("hidden");
         return;
       }
 
+      const frag = document.createDocumentFragment();
+      filtered.forEach((topic) => frag.appendChild(createTopicCard(topic, "student", groupMap)));
+      grid.replaceChildren(frag);
       emptyEl.classList.add("hidden");
       grid.classList.remove("hidden");
-      filtered.forEach((topic) => grid.appendChild(createTopicCard(topic, "student")));
     }
 
-    function selectStudentGroup(groupId) {
+    function selectStudentGroup(groupId, pillEl) {
       state.selectedGroupId = groupId;
       window.history.replaceState({}, "", getGroupUrl(groupId));
-      renderStudentView();
+      scheduleRender();
+      if (pillEl) {
+        pillEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
     }
 
     // ==================== КАБИНЕТ ПРЕПОДАВАТЕЛЯ ====================
+    function updateTabIndicator() {
+      const idx = state.activeTab === "groups" ? 1 : state.activeTab === "settings" ? 2 : 0;
+      document.getElementById("segIndicator").style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+    }
+
     function renderTeacherCabinet() {
+      updateTabIndicator();
       document.querySelectorAll(".seg-tab").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
       });
@@ -2620,24 +2648,32 @@
       document.getElementById("tabGroups").classList.toggle("hidden", state.activeTab !== "groups");
       document.getElementById("tabSettings").classList.toggle("hidden", state.activeTab !== "settings");
 
-      renderTopicGroupCheckboxes();
-      renderAdminFilterSelect();
-      renderAdminTopicsList();
-      renderAdminGroupsList();
+      if (state.activeTab === "topics") {
+        renderTopicGroupCheckboxes();
+        renderAdminFilterSelect();
+        renderAdminTopicsList();
+      } else if (state.activeTab === "groups") {
+        renderAdminGroupsList();
+      }
     }
 
     function renderTopicGroupCheckboxes() {
+      const key = `${state.groupsVersion}`;
+      if (state.renderKeys.topicCheckboxes === key) return;
+      state.renderKeys.topicCheckboxes = key;
+
       const container = document.getElementById("topicGroupsCheckboxes");
       const hint = document.getElementById("noGroupsHint");
       const checked = new Set(Array.from(container.querySelectorAll("input.group-cb:checked")).map((c) => c.value));
 
-      container.innerHTML = "";
       if (state.groups.length === 0) {
+        container.replaceChildren();
         hint.classList.remove("hidden");
         return;
       }
       hint.classList.add("hidden");
 
+      const frag = document.createDocumentFragment();
       state.groups.forEach((g) => {
         const label = document.createElement("label");
         label.className = "group-chip-label";
@@ -2650,27 +2686,38 @@
         span.textContent = g.name;
         label.appendChild(cb);
         label.appendChild(span);
-        container.appendChild(label);
+        frag.appendChild(label);
       });
+      container.replaceChildren(frag);
     }
 
     function renderAdminFilterSelect() {
       const sel = document.getElementById("adminGroupFilterSelect");
       const current = state.adminGroupFilter;
-      sel.innerHTML = '<option value="">Все группы</option>';
+      const frag = document.createDocumentFragment();
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = "Все группы";
+      frag.appendChild(first);
       state.groups.forEach((g) => {
         const opt = document.createElement("option");
         opt.value = g.id;
         opt.textContent = g.name;
         if (g.id === current) opt.selected = true;
-        sel.appendChild(opt);
+        frag.appendChild(opt);
       });
+      sel.replaceChildren(frag);
     }
 
     function renderAdminTopicsList() {
+      const key = `${state.groupsVersion}|${state.topicsVersion}|${state.adminGroupFilter}|${state.adminSearch.trim().toLowerCase()}`;
+      if (state.renderKeys.adminTopics === key) return;
+      state.renderKeys.adminTopics = key;
+
       const list = document.getElementById("adminTopicsList");
       const empty = document.getElementById("adminTopicsEmpty");
       const q = state.adminSearch.trim().toLowerCase();
+      const groupMap = new Map(state.groups.map((g) => [g.id, g.name]));
 
       const filtered = state.topics.filter((t) => {
         if (state.adminGroupFilter && !getTopicGroupIds(t).includes(state.adminGroupFilter)) return false;
@@ -2681,26 +2728,33 @@
         );
       });
 
-      list.innerHTML = "";
       if (filtered.length === 0) {
+        list.replaceChildren();
         empty.classList.remove("hidden");
         return;
       }
       empty.classList.add("hidden");
-      filtered.forEach((topic) => list.appendChild(createTopicCard(topic, "teacher")));
+      const frag = document.createDocumentFragment();
+      filtered.forEach((topic) => frag.appendChild(createTopicCard(topic, "teacher", groupMap)));
+      list.replaceChildren(frag);
     }
 
     function renderAdminGroupsList() {
+      const key = `${state.groupsVersion}|${state.topicsVersion}`;
+      if (state.renderKeys.adminGroups === key) return;
+      state.renderKeys.adminGroups = key;
+
       const list = document.getElementById("adminGroupsList");
       const empty = document.getElementById("adminGroupsEmpty");
-      list.innerHTML = "";
 
       if (state.groups.length === 0) {
+        list.replaceChildren();
         empty.classList.remove("hidden");
         return;
       }
       empty.classList.add("hidden");
 
+      const frag = document.createDocumentFragment();
       state.groups.forEach((g) => {
         const count = state.topics.filter((t) => getTopicGroupIds(t).includes(g.id)).length;
         const row = document.createElement("div");
@@ -2746,8 +2800,9 @@
 
         row.appendChild(info);
         row.appendChild(actions);
-        list.appendChild(row);
+        frag.appendChild(row);
       });
+      list.replaceChildren(frag);
     }
 
     // ==================== РЕДАКТИРОВАНИЕ ТЕМЫ ====================
@@ -2792,7 +2847,7 @@
       document.querySelectorAll("#topicGroupsCheckboxes input.group-cb").forEach((cb) => (cb.checked = false));
     }
 
-    // ==================== ПАКЕТНОЕ ДОБАВЛЕНИЕ 17 ГРУПП ====================
+    // ==================== АТОМАРНОЕ ДОБАВЛЕНИЕ 17 ГРУПП (WRITEBATCH) ====================
     async function addCollegeGroupsBatch() {
       const existing = new Set(state.groups.map((g) => normalizeGroupName(g.name)));
       const missing = COLLEGE_GROUPS.filter((name) => !existing.has(normalizeGroupName(name)));
@@ -2802,19 +2857,21 @@
         return;
       }
 
-      showToast(`Добавляем группы (${missing.length})...`, "info");
       try {
+        const batch = writeBatch(db);
         const now = Date.now();
-        for (let i = 0; i < missing.length; i++) {
-          await addDoc(groupsCol, { name: missing[i], createdAt: now + i });
-        }
+        missing.forEach((name, i) => {
+          const ref = doc(groupsCol);
+          batch.set(ref, { name, createdAt: now + i });
+        });
+        await batch.commit();
         showToast(`Добавлено групп: ${missing.length}`, "success");
       } catch (err) {
         handleFirestoreError(err);
       }
     }
 
-    // ==================== QR-КОД (QRCODE.JS + РЕЗЕРВНЫЙ API) ====================
+    // ==================== QR-КОД ====================
     function getQrDataUrlFromBox(box, fallbackUrl) {
       const canvas = box.querySelector("canvas");
       if (canvas) return canvas.toDataURL("image/png");
@@ -2825,7 +2882,7 @@
 
     function openQrModal(title, url) {
       const box = document.getElementById("qrBoxWrap");
-      box.innerHTML = "";
+      box.replaceChildren();
 
       if (typeof window.QRCode === "function") {
         try {
@@ -2853,7 +2910,7 @@
       state.currentQr = { title, url, dataUrl: "" };
       setTimeout(() => {
         state.currentQr.dataUrl = getQrDataUrlFromBox(box, url);
-      }, 60);
+      }, 50);
 
       document.getElementById("qrModalTitle").textContent = title;
       document.getElementById("qrUrlText").textContent = url;
@@ -2931,40 +2988,147 @@
       window.print();
     }
 
-    // ==================== ЛАЙТБОКС ====================
-    function applyLightboxZoom() {
-      const img = document.getElementById("lightboxImg");
-      img.style.transform = `scale(${state.lightboxZoom})`;
-      img.style.cursor = state.lightboxZoom > 1 ? "zoom-out" : "zoom-in";
-      document.getElementById("lightboxZoomResetBtn").textContent = `${Math.round(state.lightboxZoom * 100)}%`;
+    // ==================== GPU ЛАЙТБОКС (PINCH + PAN + DOUBLE-TAP + SWIPE-DOWN) ====================
+    const lb = {
+      modal: document.getElementById("lightboxModal"),
+      stage: document.getElementById("lightboxStage"),
+      img: document.getElementById("lightboxImg"),
+      scale: 1,
+      x: 0,
+      y: 0,
+      src: "",
+      name: "zadanie",
+      dragging: false,
+      startX: 0,
+      startY: 0,
+      pinchDist: 0,
+      pinchScale: 1,
+      lastTap: 0
+    };
+
+    function applyLbTransform(smooth = true) {
+      lb.img.classList.toggle("smooth-transform", smooth);
+      lb.img.style.transform = `translate3d(${lb.x}px, ${lb.y}px, 0) scale(${lb.scale})`;
+      document.getElementById("lightboxZoomResetBtn").textContent = `${Math.round(lb.scale * 100)}%`;
     }
 
     function openLightbox(src, title) {
-      state.lightboxSrc = src;
-      state.lightboxName = (title || "zadanie").replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
-      state.lightboxZoom = 1;
-      document.getElementById("lightboxImg").src = src;
+      lb.src = src;
+      lb.name = (title || "zadanie").replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
+      lb.scale = 1;
+      lb.x = 0;
+      lb.y = 0;
+      lb.img.src = src;
       document.getElementById("lightboxTitle").textContent = title || "Задание";
-      applyLightboxZoom();
-      document.getElementById("lightboxModal").classList.remove("hidden");
+      applyLbTransform(false);
+      lb.modal.classList.remove("hidden");
     }
+
+    function closeLightbox() {
+      lb.modal.classList.add("hidden");
+    }
+
+    lb.stage.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) {
+        lb.dragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        lb.pinchDist = Math.hypot(dx, dy);
+        lb.pinchScale = lb.scale;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lb.lastTap < 280) {
+          lb.scale = lb.scale > 1.1 ? 1 : 2.2;
+          lb.x = 0;
+          lb.y = 0;
+          applyLbTransform(true);
+          lb.lastTap = 0;
+          return;
+        }
+        lb.lastTap = now;
+        lb.dragging = true;
+        lb.startX = e.touches[0].clientX - lb.x;
+        lb.startY = e.touches[0].clientY - lb.y;
+      }
+    }, { passive: true });
+
+    lb.stage.addEventListener("touchmove", (e) => {
+      if (e.touches.length === 2 && lb.pinchDist > 0) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        lb.scale = Math.min(4, Math.max(1, +(lb.pinchScale * (dist / lb.pinchDist)).toFixed(2)));
+        if (lb.scale === 1) { lb.x = 0; lb.y = 0; }
+        applyLbTransform(false);
+      } else if (e.touches.length === 1 && lb.dragging) {
+        e.preventDefault();
+        const nx = e.touches[0].clientX - lb.startX;
+        const ny = e.touches[0].clientY - lb.startY;
+        if (lb.scale > 1) {
+          lb.x = nx;
+          lb.y = ny;
+        } else {
+          lb.x = 0;
+          lb.y = Math.max(0, ny);
+        }
+        applyLbTransform(false);
+      }
+    }, { passive: false });
+
+    lb.stage.addEventListener("touchend", () => {
+      if (lb.scale === 1 && lb.y > 110) {
+        closeLightbox();
+      } else if (lb.scale === 1 && lb.y !== 0) {
+        lb.y = 0;
+        applyLbTransform(true);
+      }
+      lb.dragging = false;
+      lb.pinchDist = 0;
+    }, { passive: true });
+
+    lb.img.addEventListener("dblclick", () => {
+      lb.scale = lb.scale > 1.1 ? 1 : 2;
+      lb.x = 0;
+      lb.y = 0;
+      applyLbTransform(true);
+    });
+
+    document.getElementById("lightboxZoomInBtn").addEventListener("click", () => {
+      lb.scale = Math.min(4, +(lb.scale + 0.4).toFixed(2));
+      applyLbTransform(true);
+    });
+    document.getElementById("lightboxZoomOutBtn").addEventListener("click", () => {
+      lb.scale = Math.max(1, +(lb.scale - 0.4).toFixed(2));
+      if (lb.scale === 1) { lb.x = 0; lb.y = 0; }
+      applyLbTransform(true);
+    });
+    document.getElementById("lightboxZoomResetBtn").addEventListener("click", () => {
+      lb.scale = 1;
+      lb.x = 0;
+      lb.y = 0;
+      applyLbTransform(true);
+    });
+    document.getElementById("lightboxDownloadBtn").addEventListener("click", () => {
+      if (lb.src) triggerDownload(lb.src, `${lb.name}.jpg`);
+    });
+    document.getElementById("lightboxCloseBtn").addEventListener("click", closeLightbox);
 
     // ==================== ОБРАБОТЧИКИ СОБЫТИЙ ====================
     document.getElementById("brandHomeBtn").addEventListener("click", () => {
       state.isTeacherMode = false;
       selectStudentGroup("");
-      renderAll();
     });
 
     document.getElementById("toggleModeBtn").addEventListener("click", () => {
       if (state.isTeacherMode) {
         state.isTeacherMode = false;
-        renderAll();
+        scheduleRender();
         return;
       }
       if (state.isTeacherUnlocked) {
         state.isTeacherMode = true;
-        renderAll();
+        scheduleRender();
       } else {
         document.getElementById("loginErrorText").classList.add("hidden");
         document.getElementById("loginPasswordInput").value = "";
@@ -2977,7 +3141,7 @@
       state.isTeacherUnlocked = false;
       state.isTeacherMode = false;
       sessionStorage.removeItem("nkti_teacher_unlocked");
-      renderAll();
+      scheduleRender();
       showToast("Вы вышли из кабинета", "info");
     });
 
@@ -2993,28 +3157,31 @@
         state.isTeacherMode = true;
         sessionStorage.setItem("nkti_teacher_unlocked", "1");
         document.getElementById("loginModal").classList.add("hidden");
-        renderAll();
+        scheduleRender();
         showToast("Добро пожаловать, Римма Юриковна!", "success");
       } else {
         document.getElementById("loginErrorText").classList.remove("hidden");
       }
     });
 
-    // Поиск и очистка в режиме студента
+    // Поиск студента с debounce 120ms
     const studentSearchInput = document.getElementById("studentSearchInput");
     const clearStudentSearchBtn = document.getElementById("clearStudentSearchBtn");
+    const debouncedStudentSearch = debounce((val) => {
+      state.studentSearch = val;
+      scheduleRender();
+    }, 120);
 
     studentSearchInput.addEventListener("input", (e) => {
-      state.studentSearch = e.target.value;
-      clearStudentSearchBtn.classList.toggle("hidden", !state.studentSearch);
-      renderStudentView();
+      clearStudentSearchBtn.classList.toggle("hidden", !e.target.value);
+      debouncedStudentSearch(e.target.value);
     });
 
     clearStudentSearchBtn.addEventListener("click", () => {
       state.studentSearch = "";
       studentSearchInput.value = "";
       clearStudentSearchBtn.classList.add("hidden");
-      renderStudentView();
+      scheduleRender();
       studentSearchInput.focus();
     });
 
@@ -3044,7 +3211,6 @@
       });
     });
 
-    // Выбрать все / Снять все
     document.getElementById("selectAllGroupsBtn").addEventListener("click", () => {
       document.querySelectorAll("#topicGroupsCheckboxes input.group-cb").forEach((cb) => (cb.checked = true));
     });
@@ -3094,7 +3260,6 @@
 
     document.getElementById("cancelEditTopicBtn").addEventListener("click", resetTopicForm);
 
-    // Сохранение темы
     document.getElementById("topicForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const title = document.getElementById("topicTitleInput").value.trim();
@@ -3138,17 +3303,19 @@
       }
     });
 
-    // Фильтры кабинета
-    document.getElementById("adminTopicSearchInput").addEventListener("input", (e) => {
-      state.adminSearch = e.target.value;
+    const debouncedAdminSearch = debounce((val) => {
+      state.adminSearch = val;
       renderAdminTopicsList();
+    }, 120);
+
+    document.getElementById("adminTopicSearchInput").addEventListener("input", (e) => {
+      debouncedAdminSearch(e.target.value);
     });
     document.getElementById("adminGroupFilterSelect").addEventListener("change", (e) => {
       state.adminGroupFilter = e.target.value;
       renderAdminTopicsList();
     });
 
-    // Добавление группы вручную
     document.getElementById("addGroupForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("newGroupNameInput");
@@ -3175,7 +3342,6 @@
       openQrModal("Учебный портал «История — НКТИ»", getBaseUrl());
     });
 
-    // Смена пароля
     document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const nextPass = document.getElementById("newPasswordInput").value.trim();
@@ -3190,24 +3356,27 @@
       }
     });
 
-    // Демо-данные
+    // Атомарная загрузка демо-данных через writeBatch
     document.getElementById("loadDemoBtn").addEventListener("click", async () => {
       showToast("Загружаем демо-данные...", "info");
       try {
+        const batch = writeBatch(db);
         const now = Date.now();
-        const ensureGroup = async (target, offset) => {
+
+        const getOrQueueGroup = (target, offset) => {
           const norm = normalizeGroupName(target);
           const found = state.groups.find((g) => normalizeGroupName(g.name) === norm);
           if (found) return found.id;
-          const ref = await addDoc(groupsCol, { name: target, createdAt: now + offset });
+          const ref = doc(groupsCol);
+          batch.set(ref, { name: target, createdAt: now + offset });
           return ref.id;
         };
 
-        const bas26 = await ensureGroup("БАС-26", 0);
-        const op26 = await ensureGroup("ОП-26", 1);
-        const ra25 = await ensureGroup("РА-25", 2);
+        const bas26 = getOrQueueGroup("БАС-26", 0);
+        const op26 = getOrQueueGroup("ОП-26", 1);
+        const ra25 = getOrQueueGroup("РА-25", 2);
 
-        await addDoc(topicsCol, {
+        batch.set(doc(topicsCol), {
           title: "Образование Древнерусского государства",
           description: "Изучить материал лекции и письменно ответить на 3 вопроса с карточки.",
           status: "active",
@@ -3222,7 +3391,7 @@
           createdAt: now + 10
         });
 
-        await addDoc(topicsCol, {
+        batch.set(doc(topicsCol), {
           title: "Реформы Петра I и создание Российской империи",
           description: "Составить сравнительную таблицу основных преобразований первой четверти XVIII века.",
           status: "deadline",
@@ -3237,7 +3406,7 @@
           createdAt: now + 20
         });
 
-        await addDoc(topicsCol, {
+        batch.set(doc(topicsCol), {
           title: "Великая Отечественная война: коренной перелом (1942–1943)",
           description: "Подготовить устный ответ по Сталинградской и Курской битвам.",
           status: "checked",
@@ -3252,13 +3421,14 @@
           createdAt: now + 30
         });
 
+        await batch.commit();
         showToast("Демо-данные загружены!", "success");
       } catch (err) {
         handleFirestoreError(err);
       }
     });
 
-    // Подтверждение удаления
+    // Модалки и свайп-закрытие
     document.getElementById("closeConfirmModalBtn").addEventListener("click", closeConfirm);
     document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirm);
     document.getElementById("confirmOkBtn").addEventListener("click", async () => {
@@ -3267,7 +3437,6 @@
       if (fn) await fn();
     });
 
-    // Модалка QR
     document.getElementById("closeQrModalBtn").addEventListener("click", () => {
       document.getElementById("qrModal").classList.add("hidden");
     });
@@ -3277,29 +3446,9 @@
       if (state.currentQr.url) copyToClipboard(state.currentQr.url);
     });
 
-    // Лайтбокс
-    document.getElementById("lightboxZoomInBtn").addEventListener("click", () => {
-      state.lightboxZoom = Math.min(3, +(state.lightboxZoom + 0.35).toFixed(2));
-      applyLightboxZoom();
-    });
-    document.getElementById("lightboxZoomOutBtn").addEventListener("click", () => {
-      state.lightboxZoom = Math.max(0.7, +(state.lightboxZoom - 0.35).toFixed(2));
-      applyLightboxZoom();
-    });
-    document.getElementById("lightboxZoomResetBtn").addEventListener("click", () => {
-      state.lightboxZoom = 1;
-      applyLightboxZoom();
-    });
-    document.getElementById("lightboxImg").addEventListener("click", () => {
-      state.lightboxZoom = state.lightboxZoom > 1 ? 1 : 1.75;
-      applyLightboxZoom();
-    });
-    document.getElementById("lightboxDownloadBtn").addEventListener("click", () => {
-      if (state.lightboxSrc) triggerDownload(state.lightboxSrc, `${state.lightboxName}.jpg`);
-    });
-    document.getElementById("lightboxCloseBtn").addEventListener("click", () => {
-      document.getElementById("lightboxModal").classList.add("hidden");
-    });
+    attachSheetSwipe("loginModal", () => document.getElementById("loginModal").classList.add("hidden"));
+    attachSheetSwipe("confirmModal", closeConfirm);
+    attachSheetSwipe("qrModal", () => document.getElementById("qrModal").classList.add("hidden"));
 
     // Старт
     loadPassword();
