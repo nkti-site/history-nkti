@@ -2,585 +2,2003 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>История — НКТИ (г. Нижнекамск)</title>
-
-  <!-- Шрифт Inter -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>История · НКТИ (г. Нижнекамск) — Дудорова Римма Юриковна</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            warmbg: '#F7F5F0',
-            warmcard: '#FFFFFF',
-            warmborder: '#E5E0D5',
-            navy: '#1B2A4A',
-            'navy-dark': '#121E36',
-            graphite: '#2B3445',
-            gold: '#D99B26',
-            accent: '#2563EB',
-            'accent-dark': '#1D4ED8',
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
-
-  <!-- Библиотека генерации QR-кодов -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* ==================== ЦВЕТОВАЯ СИСТЕМА И ПЕРЕМЕННЫЕ ==================== */
+    :root {
+      --bg-gradient: linear-gradient(180deg, #EEF2FF 0%, #F8FAFC 35%, #F1F5F9 100%);
+      --glass-bg: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(99, 102, 241, 0.14);
+      --glass-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(79, 70, 229, 0.04);
+      --glass-shadow-hover: 0 12px 28px -6px rgba(79, 70, 229, 0.14), 0 2px 6px rgba(15, 23, 42, 0.04);
+
+      --accent-gradient: linear-gradient(135deg, #4F46E5 0%, #6366F1 50%, #7C3AED 100%);
+      --accent-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 20px -4px rgba(79, 70, 229, 0.35);
+      --accent-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 12px 24px -4px rgba(79, 70, 229, 0.45);
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --accent: #4F46E5;
+      --accent-soft: #EEF2FF;
+      --accent-border: rgba(99, 102, 241, 0.24);
+
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 18px;
+      --radius-xl: 20px;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-display: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
     body {
-      background-color: #F7F5F0;
-      color: #1E293B;
-      font-family: 'Inter', system-ui, sans-serif;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Деликатное индиго-лавандовое свечение в верхней части экрана */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 520px;
+      background: radial-gradient(
+        ellipse 85% 45% at 50% -10%,
+        rgba(99, 102, 241, 0.18),
+        rgba(124, 58, 237, 0.08) 45%,
+        transparent 75%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
       -webkit-tap-highlight-color: transparent;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in {
-      animation: fadeIn 0.22s ease-out forwards;
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
-    /* Аккуратный скроллбар */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #EFECE4;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
-
-    /* Стили для QR-контейнера */
-    #qrCanvasHost canvas,
-    #qrCanvasHost img {
-      margin: 0 auto;
-      border-radius: 8px;
+    img {
       max-width: 100%;
-      height: auto !important;
+      display: block;
     }
 
-    /* Печать аккуратного листа А4 с QR-кодом */
-    #printQrSheet {
+    svg {
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== БАННЕР ЛОКАЛЬНОГО ОТКРЫТИЯ ==================== */
+    .local-banner {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FDE68A 100%);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+      color: #92400E;
+      padding: 10px 16px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* ==================== АДАПТИВНАЯ ШАПКА (360px+) ==================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.12);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      min-width: 0;
+      flex: 1;
+      padding: 2px 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--accent-gradient);
+      background-size: 160% 160%;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--accent-shadow);
+      flex-shrink: 0;
+      transition: transform 0.22s var(--ease), background-position 0.3s var(--ease);
+    }
+
+    .brand:hover .brand-icon {
+      transform: translateY(-1px);
+      background-position: 100% 50%;
+    }
+
+    .brand-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Десктопная подпись ФИО внутри brand-text */
+    .brand-sub-desktop {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.3;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Мобильная плашка ФИО на всю ширину под верхней строкой */
+    .header-teacher-mobile {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #F5F3FF 0%, #EEF2FF 100%);
+      border: 1px solid rgba(99, 102, 241, 0.16);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #3730A3;
+      line-height: 1.3;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-label-short {
       display: none;
     }
+
+    @media (max-width: 479px) {
+      .header-inner {
+        padding: 10px 14px;
+      }
+      .brand-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+      }
+      .brand-title {
+        font-size: 15.5px;
+      }
+      .brand-sub-desktop {
+        display: none;
+      }
+      .header-teacher-mobile {
+        display: flex;
+      }
+      .btn-label-full {
+        display: none;
+      }
+      .btn-label-short {
+        display: inline;
+      }
+      .header-logout-text {
+        display: none;
+      }
+      .header-actions .btn {
+        min-height: 40px;
+        padding: 0 14px;
+        font-size: 13.5px;
+      }
+      .header-actions .btn-logout-compact {
+        width: 40px;
+        padding: 0;
+      }
+    }
+
+    /* ==================== КНОПКИ С ПРЕМИАЛЬНЫМИ ГРАДИЕНТАМИ ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background-position 0.35s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      background-size: 160% 160%;
+      background-position: 0% 50%;
+      color: #FFFFFF;
+      box-shadow: var(--accent-shadow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-position: 100% 50%;
+      transform: translateY(-1px);
+      box-shadow: var(--accent-shadow-hover);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-primary);
+      border: 1px solid rgba(99, 102, 241, 0.16);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #FFFFFF;
+      border-color: rgba(99, 102, 241, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .btn-soft {
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+      color: #3730A3;
+      border: 1px solid rgba(99, 102, 241, 0.22);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: linear-gradient(135deg, #E0E7FF 0%, #C7D2FE 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #FEE2E2;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(99, 102, 241, 0.08);
+      color: var(--accent);
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 0 14px;
+      font-size: 13.5px;
+      border-radius: 11px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* ==================== ОСНОВНОЙ КОНТЕЙНЕР И МАТОВОЕ СТЕКЛО ==================== */
+    .main-container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 52px;
+      flex: 1;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .section-head {
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.22;
+    }
+
+    .section-subtitle {
+      margin: 6px 0 0;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    /* ==================== ИНПУТЫ И ПОИСК (БЕЗ ОБРЕЗАНИЯ И ЗУМА) ==================== */
+    .input, .textarea, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 13px;
+      border: 1px solid rgba(99, 102, 241, 0.18);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text-primary);
+      font-size: 16px; /* Предотвращает авто-зум на iOS/Android */
+      line-height: 1.4;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s var(--ease);
+    }
+
+    .input {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .input::placeholder, .textarea::placeholder {
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .input:hover, .textarea:hover, .select:hover {
+      border-color: rgba(99, 102, 241, 0.34);
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+    }
+
+    .textarea {
+      min-height: 100px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      padding-left: 42px;
+      padding-right: 44px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: transparent;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .search-clear-btn:hover {
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--accent);
+    }
+
+    /* ==================== ГОРИЗОНТАЛЬНАЯ ЛЕНТА ПИЛЮЛЬ ГРУПП ==================== */
+    .pills-scroller {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 2px 10px;
+      margin: 14px -2px 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .pills-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    .group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      transition: all 0.22s var(--ease);
+    }
+
+    .group-pill:hover {
+      border-color: rgba(99, 102, 241, 0.35);
+      color: var(--accent);
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .group-pill.active {
+      background: var(--accent-gradient);
+      background-size: 160% 160%;
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: var(--accent-shadow);
+    }
+
+    .group-pill.active:hover {
+      background-position: 100% 50%;
+      color: #FFFFFF;
+    }
+
+    .pill-count {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.09);
+      color: #4338CA;
+    }
+
+    .group-pill.active .pill-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    /* ==================== ПАНЕЛЬ ДЕЙСТВИЙ ВЫБРАННОЙ ГРУППЫ ==================== */
+    .group-action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-top: 12px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .group-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .group-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+      color: #4338CA;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 13.5px;
+      flex-shrink: 0;
+    }
+
+    .group-bar-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .group-bar-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .group-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== КАРТОЧКИ ЗАДАНИЙ ==================== */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .topic-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
+    }
+
+    .topic-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--glass-shadow-hover);
+      border-color: rgba(99, 102, 241, 0.26);
+    }
+
+    .topic-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topic-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Пастельные градиентные бейджи групп и статусов */
+    .group-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
+      color: #4338CA;
+      border: 1px solid rgba(99, 102, 241, 0.16);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .status-active {
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+      color: #3730A3;
+      border: 1px solid rgba(99, 102, 241, 0.22);
+    }
+    .status-active .status-dot { background: #4F46E5; }
+
+    .status-deadline {
+      background: linear-gradient(135deg, #FFFBEB 0%, #FDE68A 100%);
+      color: #92400E;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+    .status-deadline .status-dot { background: #D97706; }
+
+    .status-checked {
+      background: linear-gradient(135deg, #ECFDF5 0%, #A7F3D0 100%);
+      color: #065F46;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .status-checked .status-dot { background: #059669; }
+
+    .topic-date {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .topic-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .topic-desc {
+      margin: 6px 0 0;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      white-space: pre-line;
+      line-height: 1.55;
+    }
+
+    .topic-photo-preview {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(99, 102, 241, 0.14);
+      background: #F8FAFC;
+      cursor: zoom-in;
+    }
+
+    .topic-photo-preview img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      transition: transform 0.35s var(--ease);
+    }
+
+    .topic-photo-preview:hover img {
+      transform: scale(1.015);
+    }
+
+    .photo-overlay-pill {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .topic-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid rgba(99, 102, 241, 0.1);
+    }
+
+    .topic-meta-list {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .meta-chip svg {
+      color: #6366F1;
+    }
+
+    .topic-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== КАБИНЕТ ПРЕПОДАВАТЕЛЯ ==================== */
+    .teacher-header-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 20px 22px;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .teacher-kicker {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+      color: #3730A3;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(226, 232, 240, 0.65);
+      backdrop-filter: blur(8px);
+      padding: 5px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(99, 102, 241, 0.1);
+    }
+
+    .seg-tab {
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s var(--ease);
+    }
+
+    .seg-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-tab.active {
+      background: #FFFFFF;
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
+    }
+
+    .seg-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-muted);
+    }
+
+    .seg-tab.active .seg-count {
+      background: #EEF2FF;
+      color: var(--accent);
+    }
+
+    .form-section {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(248, 250, 252, 0.85);
+      border: 1px solid rgba(99, 102, 241, 0.12);
+      margin-bottom: 16px;
+    }
+
+    .form-section-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #4F46E5;
+      margin-bottom: 12px;
+    }
+
+    .form-grid-2, .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid-2 { grid-template-columns: 1fr 1fr; }
+      .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .group-chips-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .group-chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .group-chip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 11px;
+      background: #FFFFFF;
+      border: 1px solid rgba(99, 102, 241, 0.18);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.18s var(--ease);
+    }
+
+    .group-chip-label:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      color: var(--accent);
+    }
+
+    .group-chip-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .group-chip-label:has(input:checked) {
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+      border-color: var(--accent);
+      color: #3730A3;
+    }
+
+    /* Дропзона фото */
+    .dropzone {
+      position: relative;
+      border: 2px dashed rgba(99, 102, 241, 0.32);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: #EEF2FF;
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dropzone-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .dropzone-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dropzone-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .photo-preview-card {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px;
+      border-radius: 13px;
+      background: #FFFFFF;
+      border: 1px solid var(--glass-border);
+    }
+
+    .photo-preview-thumb {
+      width: 82px;
+      height: 82px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-group-row {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inline-form .input {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .db-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ECFDF5 0%, #A7F3D0 100%);
+      color: #065F46;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .db-status-pill.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    /* ==================== СКЕЛЕТОНЫ И ПУСТЫЕ СОСТОЯНИЯ ==================== */
+    .skeleton-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .skeleton-card {
+      height: 148px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.7) 25%, rgba(238, 242, 255, 0.9) 50%, rgba(255, 255, 255, 0.7) 75%);
+      background-size: 200% 100%;
+      border: 1px solid var(--glass-border);
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--glass-shadow);
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .empty-state h3 {
+      font-size: 17px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* ==================== МОДАЛКИ / BOTTOM SHEET ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 70;
+      animation: fadeIn 0.18s var(--ease);
+    }
+
+    .modal-sheet {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.25);
+      animation: popIn 0.22s var(--ease);
+    }
+
+    .sheet-handle {
+      display: none;
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      margin: -8px auto 16px;
+    }
+
+    @media (max-width: 639px) {
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal-sheet {
+        max-width: 100%;
+        border-radius: 22px 22px 0 0;
+        padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+        animation: slideUp 0.26s var(--ease);
+      }
+      .sheet-handle {
+        display: block;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #F1F5F9;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover {
+      background: #E2E8F0;
+      color: var(--text-primary);
+    }
+
+    .qr-card-preview {
+      background: linear-gradient(180deg, #F8FAFC 0%, #EEF2FF 100%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .qr-box-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      margin: 12px 0;
+      min-width: 224px;
+      min-height: 224px;
+    }
+
+    .qr-box-wrap img, .qr-box-wrap canvas {
+      width: 200px !important;
+      height: 200px !important;
+      display: block;
+    }
+
+    .qr-url-box {
+      font-size: 12px;
+      color: var(--text-muted);
+      word-break: break-all;
+      background: #FFFFFF;
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    /* ==================== ЛАЙТБОКС ==================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      flex-wrap: wrap;
+    }
+
+    .lightbox-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      max-width: 45%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lightbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lb-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lb-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .lb-btn-accent {
+      background: var(--accent-gradient);
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 10px;
+      transform-origin: center center;
+      transition: transform 0.2s var(--ease);
+      cursor: zoom-in;
+    }
+
+    /* ==================== TOAST УВЕДОМЛЕНИЯ ==================== */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: calc(100% - 32px);
+      max-width: 400px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+      text-align: center;
+      animation: popIn 0.2s var(--ease);
+    }
+
+    .toast.success { background: #047857; }
+    .toast.error { background: #DC2626; }
+
+    /* ==================== ПОДВАЛ ==================== */
+    .site-footer {
+      border-top: 1px solid rgba(99, 102, 241, 0.12);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* ==================== ПЕЧАТЬ А4 ==================== */
+    #printArea {
+      display: none;
+    }
+
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 15mm;
-      }
-      body {
-        background: #FFFFFF !important;
-      }
-      body > *:not(#printQrSheet) {
+      body::before, body > *:not(#printArea) {
         display: none !important;
       }
-      #printQrSheet {
+      #printArea {
         display: flex !important;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        min-height: 92vh;
+        min-height: 94vh;
+        padding: 36px;
         text-align: center;
-        border: 3px solid #1B2A4A;
+        border: 2px solid #4F46E5;
         border-radius: 20px;
-        padding: 36px 28px;
         background: #FFFFFF;
-        color: #1B2A4A;
+        color: #0F172A;
+      }
+      .print-kicker {
+        font-size: 15px;
+        font-weight: 700;
+        color: #4F46E5;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 10px;
+      }
+      .print-title {
+        font-family: "Manrope", sans-serif;
+        font-size: 36px;
+        font-weight: 800;
+        margin: 0 0 10px;
+      }
+      .print-teacher {
+        font-size: 18px;
+        font-weight: 600;
+        color: #475569;
+        margin: 0 0 28px;
+      }
+      .print-qr {
+        width: 320px;
+        height: 320px;
+        margin: 0 auto 24px;
+      }
+      .print-hint {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 8px;
+      }
+      .print-url {
+        font-size: 13px;
+        color: #64748B;
+        word-break: break-all;
+      }
+    }
+
+    @media (max-width: 479px) {
+      .glass-card, .topic-card {
+        padding: 18px;
+      }
+      .section-title {
+        font-size: 22px;
       }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+  <!-- Предупреждение о локальном открытии -->
+  <div id="localProtocolBanner" class="local-banner hidden">
+    <strong>Внимание:</strong> файл открыт напрямую из памяти устройства. Для работы облачной базы откройте сайт по ссылке <strong>GitHub Pages</strong>.
+  </div>
 
-  <!-- ==================== ШАПКА ==================== -->
-  <header class="sticky top-0 z-30 bg-navy text-white shadow-md">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <!-- Название портала и ФИО преподавателя -->
-      <div class="flex items-start justify-between gap-2">
-        <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left focus:outline-none group">
-          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-white/20 transition">
-            <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+  <!-- Адаптивная шапка -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top-row">
+        <button id="brandHomeBtn" type="button" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
             </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="font-bold text-lg leading-tight tracking-tight">История — НКТИ</h1>
-              <span class="text-xs text-slate-300 font-normal">· г. Нижнекамск</span>
-            </div>
-            <p class="text-[11px] sm:text-xs text-amber-200/95 font-medium mt-0.5 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0"></span>
-              <span>Преподаватель: Дудорова Римма Юриковна</span>
-            </p>
-          </div>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">История · НКТИ</span>
+            <span class="brand-sub-desktop">Преподаватель: Дудорова Римма Юриковна</span>
+          </span>
         </button>
 
-        <!-- Индикатор статуса подключения (мобильный) -->
-        <span id="dbStatusBadgeMobile" class="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium text-slate-200 shrink-0 mt-1">
-          <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-          <span>База</span>
-        </span>
+        <div class="header-actions">
+          <button id="toggleModeBtn" type="button" class="btn btn-primary btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="toggleModeLabelFull" class="btn-label-full">Кабинет преподавателя</span>
+            <span id="toggleModeLabelShort" class="btn-label-short">Кабинет</span>
+          </button>
+          <button id="headerLogoutBtn" type="button" class="btn btn-secondary btn-sm btn-logout-compact hidden" title="Выйти из кабинета">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" x2="9" y1="12" y2="12"></line>
+            </svg>
+            <span class="header-logout-text">Выйти</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Переключатель режимов + статус БД (ПК) -->
-      <div class="flex items-center gap-3 w-full sm:w-auto">
-        <span id="dbStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium text-slate-200 shrink-0">
-          <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
-          <span>Подключение...</span>
-        </span>
-        <nav class="flex bg-navy-dark/80 p-1 rounded-xl border border-white/10 w-full sm:w-auto">
-          <button id="modeStudentBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2">
-            Студентам
-          </button>
-          <button id="modeTeacherBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2">
-            Кабинет преподавателя
-          </button>
-        </nav>
+      <!-- Отдельная мобильная строка для ФИО (полностью читается на 360px без обрезания) -->
+      <div class="header-teacher-mobile">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+        </svg>
+        <span>Преподаватель: Дудорова Римма Юриковна</span>
       </div>
     </div>
   </header>
 
-  <!-- ==================== БАННЕР ОШИБКИ FIRESTORE ==================== -->
-  <div id="firestoreErrorBanner" class="hidden max-w-5xl w-full mx-auto px-4 pt-4">
-    <div class="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-4 flex items-start gap-3 shadow-sm">
-      <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-      </svg>
-      <div class="text-sm">
-        <p class="font-bold mb-0.5">Ошибка доступа к базе данных</p>
-        <p id="firestoreErrorText" class="text-red-700"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
-
-    <!-- Индикатор загрузки -->
-    <div id="globalLoader" class="py-20 flex flex-col items-center justify-center text-center">
-      <div class="w-11 h-11 border-4 border-slate-300 border-t-navy rounded-full animate-spin mb-3"></div>
-      <p class="text-slate-600 text-sm font-medium">Загрузка учебных материалов...</p>
-    </div>
-
-    <!-- ==================== РЕЖИМ ДЛЯ СТУДЕНТОВ ==================== -->
-    <section id="studentView" class="hidden animate-fade-in">
-
-      <!-- Экран 1: Выбор группы -->
-      <div id="studentGroupsScreen">
-        <div class="bg-white rounded-2xl border border-warmborder p-5 sm:p-6 mb-5 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
-            <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">Учебные задания для студентов</span>
-          </div>
-          <h2 class="text-xl sm:text-2xl font-bold text-navy mb-1">Выберите вашу группу</h2>
-          <p class="text-sm text-slate-600 mb-4">
-            Откройте свою учебную группу, чтобы посмотреть все темы по истории, найти пропущенные занятия и скачать фотографии заданий.
-          </p>
-          <div class="relative">
-            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input id="studentGroupSearch" type="text" placeholder="Поиск группы по номеру или названию (например, 101)..." class="w-full pl-11 pr-4 py-3 rounded-xl bg-warmbg border border-warmborder text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition" />
-          </div>
-        </div>
-
-        <!-- Пустое состояние -->
-        <div id="studentEmptyGroups" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-          <p class="font-bold text-navy text-lg mb-1">Учебные группы пока не добавлены</p>
-          <p class="text-sm text-slate-500 max-w-md mx-auto">
-            Преподаватель может добавить группы и задания в разделе «Кабинет преподавателя».
-          </p>
-        </div>
-
-        <!-- Сетка групп -->
-        <div id="studentGroupsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  <!-- Основной контент -->
+  <main class="main-container">
+    <!-- ==================== РЕЖИМ СТУДЕНТА ==================== -->
+    <section id="studentSection">
+      <div class="section-head">
+        <h1 class="section-title">Учебные задания по истории</h1>
+        <p class="section-subtitle">Выберите свою группу в ленте ниже, чтобы увидеть темы, сроки сдачи и фотографии заданий.</p>
       </div>
 
-      <!-- Экран 2: Темы выбранной группы -->
-      <div id="studentTopicsScreen" class="hidden animate-fade-in">
-        <!-- Верхняя панель навигации и обмена ссылкой -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-5">
-          <button id="backToGroupsBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-warmborder text-navy text-sm font-semibold hover:bg-slate-50 transition shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      <!-- Поиск с кнопкой очистки -->
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </span>
+        <input id="studentSearchInput" type="text" class="input search-input" placeholder="Поиск по названию темы или описанию..." autocomplete="off" />
+        <button id="clearStudentSearchBtn" type="button" class="search-clear-btn hidden" aria-label="Очистить поиск">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Горизонтальная лента пилюль групп -->
+      <div id="groupPillsScroller" class="pills-scroller" role="tablist" aria-label="Выбор группы"></div>
+
+      <!-- Панель действий для выбранной группы или всего портала -->
+      <div id="groupActionBar" class="group-action-bar">
+        <div class="group-bar-left">
+          <div id="selectedGroupAvatar" class="group-avatar">ВСЕ</div>
+          <div>
+            <div id="selectedGroupName" class="group-bar-title">Все группы</div>
+            <div id="selectedGroupMeta" class="group-bar-sub">Загрузка заданий...</div>
+          </div>
+        </div>
+        <div class="group-bar-actions">
+          <button id="studentQrBtn" type="button" class="btn btn-soft btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="5" height="5" x="3" y="3" rx="1"></rect>
+              <rect width="5" height="5" x="16" y="3" rx="1"></rect>
+              <rect width="5" height="5" x="3" y="16" rx="1"></rect>
+              <path d="M21 16h-3a2 2 0 0 0-2 2v3"></path>
+              <path d="M21 21v.01"></path>
             </svg>
-            Все группы
+            QR-код
           </button>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="studentGroupQrBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-navy text-sm font-semibold hover:bg-amber-100 transition shadow-sm">
-              <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3v4h-3v-4zm4-3h3v3h-3v-3zm0 5h3v2h-3v-2zm-4-5h2v2h-2v-2z" />
-              </svg>
-              QR-код группы
-            </button>
-
-            <button id="copyGroupLinkBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy-dark transition shadow-sm">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-              Поделиться с одногруппниками
-            </button>
-          </div>
-        </div>
-
-        <!-- Заголовок группы + поиск по темам -->
-        <div class="bg-white rounded-2xl border border-warmborder p-5 mb-5 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">Учебная группа</span>
-              <h2 id="selectedGroupTitle" class="text-2xl font-bold text-navy"></h2>
-            </div>
-            <span id="selectedGroupCount" class="self-start sm:self-center px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold"></span>
-          </div>
-
-          <!-- Поиск по названию и описанию тем -->
-          <div class="relative">
-            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          <button id="studentShareBtn" type="button" class="btn btn-secondary btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" x2="15.42" y1="13.51" y2="17.49"></line>
+              <line x1="15.41" x2="8.59" y1="6.51" y2="10.49"></line>
             </svg>
-            <input id="studentTopicSearch" type="text" placeholder="Поиск по названию темы или описанию задания..." class="w-full pl-11 pr-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition" />
-          </div>
+            Поделиться
+          </button>
         </div>
+      </div>
 
-        <!-- Список тем -->
-        <div id="studentTopicsList" class="space-y-4"></div>
+      <!-- Скелетон -->
+      <div id="studentSkeleton" class="skeleton-stack">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
 
-        <!-- Если тем нет -->
-        <div id="studentEmptyTopics" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-          <p id="studentEmptyTopicsTitle" class="font-bold text-navy mb-1">Для этой группы тем пока нет</p>
-          <p id="studentEmptyTopicsSub" class="text-sm text-slate-500">Как только преподаватель загрузит задание, оно сразу появится здесь.</p>
+      <!-- Карточки заданий -->
+      <div id="studentTopicsGrid" class="topics-grid hidden"></div>
+
+      <!-- Пустое состояние -->
+      <div id="studentEmptyState" class="empty-state hidden">
+        <div class="empty-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
         </div>
+        <h3>Заданий пока нет</h3>
+        <p>Для выбранной группы ещё не опубликованы темы или ничего не найдено по вашему запросу.</p>
       </div>
     </section>
 
     <!-- ==================== КАБИНЕТ ПРЕПОДАВАТЕЛЯ ==================== -->
-    <section id="teacherView" class="hidden animate-fade-in">
-      <!-- Шапка кабинета -->
-      <div class="bg-graphite text-white rounded-2xl p-5 mb-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <section id="teacherSection" class="hidden">
+      <div class="teacher-header-card">
         <div>
-          <p class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Управление учебным порталом</p>
-          <h2 class="text-xl font-bold">Кабинет преподавателя</h2>
-          <p class="text-sm text-amber-200/95 font-medium mt-0.5">Дудорова Римма Юриковна</p>
+          <div class="teacher-kicker">Кабинет преподавателя</div>
+          <h2 style="font-size: 21px; font-weight: 800;">Дудорова Римма Юриковна</h2>
+          <p style="margin: 3px 0 0; font-size: 13.5px; color: var(--text-muted);">
+            Преподаватель истории · НКТИ, г. Нижнекамск
+          </p>
         </div>
-        <button id="teacherLogoutBtn" type="button" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-red-500/30 text-sm font-semibold transition border border-white/10">
-          Выйти из кабинета
+        <div id="dbStatusBadge" class="db-status-pill">
+          <span class="status-dot" style="background: #059669;"></span>
+          <span>База подключена</span>
+        </div>
+      </div>
+
+      <!-- Вкладки кабинета -->
+      <div class="segmented-tabs" role="tablist">
+        <button type="button" class="seg-tab active" data-tab="topics">
+          <span>Темы и задания</span>
+          <span id="tabTopicsCount" class="seg-count">0</span>
+        </button>
+        <button type="button" class="seg-tab" data-tab="groups">
+          <span>Группы и QR</span>
+          <span id="tabGroupsCount" class="seg-count">0</span>
+        </button>
+        <button type="button" class="seg-tab" data-tab="settings">
+          <span>Настройки</span>
         </button>
       </div>
 
-      <!-- Вкладки кабинета: Задания, Группы и QR, Настройки -->
-      <div class="flex gap-2 overflow-x-auto pb-2 mb-5">
-        <button data-tab="topics" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          Задания <span id="tabTopicsBadge" class="ml-1 px-2 py-0.5 rounded-full text-xs">0</span>
-        </button>
-        <button data-tab="groups" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          Группы и QR <span id="tabGroupsBadge" class="ml-1 px-2 py-0.5 rounded-full text-xs">0</span>
-        </button>
-        <button data-tab="settings" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          Настройки
-        </button>
-      </div>
-
-      <!-- ВКЛАДКА 1: ЗАДАНИЯ (ФОРМА + СПИСОК) -->
-      <div id="tabTopics" class="space-y-6">
-        <!-- Форма добавления / редактирования -->
-        <div class="bg-white rounded-2xl border border-warmborder p-5 sm:p-6 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h3 id="topicFormHeading" class="text-lg font-bold text-navy">Новое задание</h3>
-            <button id="cancelEditTopicBtn" type="button" class="hidden text-xs font-semibold text-red-600 hover:underline">
-              Отменить редактирование
-            </button>
+      <!-- ВКЛАДКА 1: ТЕМЫ И ЗАДАНИЯ -->
+      <div id="tabTopics">
+        <div class="glass-card" style="margin-bottom: 22px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap;">
+            <h3 id="topicFormHeading" style="font-size: 18px; font-weight: 800;">Новое задание</h3>
+            <button id="cancelEditTopicBtn" type="button" class="btn btn-secondary btn-sm hidden">Отмена редактирования</button>
           </div>
 
-          <form id="topicForm" class="space-y-4">
-            <input id="editTopicId" type="hidden" />
-
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Название темы *</label>
-              <input id="topicTitleInput" type="text" required placeholder="Например: Реформы Петра I" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
-            </div>
-
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Описание или инструкция к заданию (необязательно)</label>
-              <textarea id="topicDescInput" rows="2" placeholder="Например: Сдать до пятницы, ответить на вопросы 1–3 в тетради" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy resize-y"></textarea>
-            </div>
-
-            <!-- Выбор групп чекбоксами -->
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="text-sm font-semibold text-slate-700">Для каких групп *</label>
-                <button id="selectAllGroupsBtn" type="button" class="text-xs font-semibold text-accent hover:underline">
-                  Выбрать все
-                </button>
+          <form id="topicForm">
+            <!-- Блок 1: Основное -->
+            <div class="form-section">
+              <div class="form-section-title">1. Основное</div>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="field">
+                  <label for="topicTitleInput" class="field-label">Название темы *</label>
+                  <input id="topicTitleInput" type="text" class="input" required maxlength="180" placeholder="Например: Реформы Петра I и создание Российской империи" />
+                </div>
+                <div class="field">
+                  <label for="topicDescInput" class="field-label">Описание и инструкции</label>
+                  <textarea id="topicDescInput" class="textarea" maxlength="1200" placeholder="Что нужно сделать студентам, на что обратить внимание..."></textarea>
+                </div>
               </div>
-              <div id="topicGroupsCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 rounded-xl bg-warmbg border border-warmborder max-h-44 overflow-y-auto"></div>
-              <p id="topicGroupsEmptyWarn" class="hidden text-xs text-amber-700 mt-1.5">
-                Сначала добавьте хотя бы одну группу во вкладке «Группы и QR».
+            </div>
+
+            <!-- Блок 2: Детали и статус -->
+            <div class="form-section">
+              <div class="form-section-title">2. Статус и сроки</div>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="topicStatusSelect" class="field-label">Статус задания</label>
+                  <select id="topicStatusSelect" class="select">
+                    <option value="active">Активное</option>
+                    <option value="deadline">Скоро дедлайн</option>
+                    <option value="checked">Проверено</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="topicDeadlineInput" class="field-label">Срок сдачи (дедлайн)</label>
+                  <input id="topicDeadlineInput" type="text" class="input" maxlength="60" placeholder="Например: До 18 декабря" />
+                </div>
+                <div class="field">
+                  <label for="topicSubmissionInput" class="field-label">Формат сдачи</label>
+                  <input id="topicSubmissionInput" type="text" class="input" maxlength="60" placeholder="Конспект в тетради / Фото в чат" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Блок 3: Для каких групп -->
+            <div class="form-section">
+              <div class="form-section-title">3. Для каких групп *</div>
+              <div class="group-chips-toolbar">
+                <button id="selectAllGroupsBtn" type="button" class="btn btn-secondary btn-sm">Выбрать все</button>
+                <button id="deselectAllGroupsBtn" type="button" class="btn btn-ghost btn-sm">Снять все</button>
+              </div>
+              <div id="topicGroupsCheckboxes" class="group-chips-grid"></div>
+              <p id="noGroupsHint" class="hidden" style="margin: 8px 0 0; font-size: 13px; color: #92400E;">
+                Сначала добавьте группы во вкладке «Группы и QR».
               </p>
-              <p id="topicGroupsError" class="hidden text-xs text-red-600 mt-1.5">
-                Выберите хотя бы одну группу.
-              </p>
             </div>
 
-            <!-- Загрузка фото -->
-            <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Фотография задания</label>
-              <label for="topicPhotoInput" class="flex flex-col items-center justify-center p-5 rounded-xl border-2 border-dashed border-slate-300 bg-warmbg hover:border-navy cursor-pointer transition text-center">
-                <svg class="w-8 h-8 text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span class="text-sm font-semibold text-navy">Выбрать фото из галереи или снять на камеру</span>
-                <span class="text-xs text-slate-500 mt-1">Автоматическое сжатие до 700 КБ для быстрой загрузки</span>
-                <input id="topicPhotoInput" type="file" accept="image/*" class="hidden" />
-              </label>
-
-              <!-- Индикатор сжатия -->
-              <div id="photoCompressSpinner" class="hidden mt-3 flex items-center gap-2 text-xs font-semibold text-navy">
-                <div class="w-4 h-4 border-2 border-slate-300 border-t-navy rounded-full animate-spin"></div>
-                <span>Сжимаем фото...</span>
+            <!-- Блок 4: Фотография задания -->
+            <div class="form-section">
+              <div class="form-section-title">4. Фотография задания</div>
+              <div id="photoDropzone" class="dropzone">
+                <input id="topicPhotoInput" type="file" accept="image/*" />
+                <div class="dropzone-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" x2="12" y1="3" y2="15"></line>
+                  </svg>
+                </div>
+                <div class="dropzone-title">Нажмите или перетащите фото задания</div>
+                <div class="dropzone-sub">Автоматическое сжатие до 700 КБ для быстрой загрузки на телефонах</div>
               </div>
 
-              <!-- Превью выбранного фото -->
-              <div id="photoPreviewBox" class="hidden mt-3 relative inline-block">
-                <img id="photoPreviewImg" src="" alt="Превью задания" class="max-h-56 rounded-xl border border-warmborder shadow-sm" />
-                <p id="photoSizeLabel" class="text-xs text-slate-500 mt-1.5"></p>
-                <button id="removePhotoBtn" type="button" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 hover:bg-red-600 text-white font-bold flex items-center justify-center transition" title="Убрать фото">
-                  ×
-                </button>
+              <div id="photoPreviewContainer" class="photo-preview-card hidden">
+                <img id="photoPreviewImg" class="photo-preview-thumb" alt="Предпросмотр задания" />
+                <div style="flex: 1; min-width: 140px;">
+                  <div style="font-size: 14px; font-weight: 600; color: var(--text-primary);">Фото прикреплено</div>
+                  <div id="photoSizeInfo" style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">Готово к публикации</div>
+                </div>
+                <button id="removePhotoBtn" type="button" class="btn btn-danger btn-sm">Удалить фото</button>
               </div>
             </div>
 
-            <button id="saveTopicBtn" type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition shadow-sm">
+            <button id="saveTopicBtn" type="submit" class="btn btn-primary btn-full">
               Опубликовать задание
             </button>
           </form>
         </div>
 
         <!-- Список опубликованных заданий -->
-        <div>
-          <h3 class="text-base font-bold text-navy mb-3">Опубликованные задания</h3>
-          <div id="teacherTopicsList" class="space-y-3"></div>
-          <div id="teacherEmptyTopics" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            Задания ещё не добавлены.
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+          <h3 style="font-size: 18px; font-weight: 800;">Опубликованные задания</h3>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; flex: 1; max-width: 460px;">
+            <input id="adminTopicSearchInput" type="text" class="input" placeholder="Поиск по темам..." style="flex: 1; min-width: 160px;" />
+            <select id="adminGroupFilterSelect" class="select" style="width: auto; min-width: 140px;">
+              <option value="">Все группы</option>
+            </select>
           </div>
+        </div>
+
+        <div id="adminTopicsList" class="topics-grid" style="margin-top: 0;"></div>
+        <div id="adminTopicsEmpty" class="empty-state hidden">
+          <div class="empty-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+              <path d="M9 12h6"></path>
+            </svg>
+          </div>
+          <h3>Заданий пока нет</h3>
+          <p>Создайте первое задание с помощью формы выше или загрузите демо-данные в «Настройках».</p>
         </div>
       </div>
 
       <!-- ВКЛАДКА 2: ГРУППЫ И QR -->
-      <div id="tabGroups" class="hidden space-y-4">
-        <!-- Общий QR-код портала -->
-        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-          <div>
-            <h3 class="font-bold text-navy text-base">Общий QR-код портала</h3>
-            <p class="text-xs text-slate-600 mt-0.5">
-              Ведёт на главную страницу выбора групп — удобно распечатать и повесить на стенде в аудитории.
+      <div id="tabGroups" class="hidden">
+        <div class="form-grid-2" style="margin-bottom: 16px;">
+          <div class="glass-card">
+            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Общий QR-код портала</h3>
+            <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
+              Ведёт на главную страницу портала — удобно распечатать на А4 и повесить в аудитории.
             </p>
+            <button id="portalQrBtn" type="button" class="btn btn-primary btn-sm">
+              Общий QR-код портала
+            </button>
           </div>
-          <button id="portalQrBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold transition shrink-0">
-            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3v4h-3v-4zm4-3h3v3h-3v-3zm0 5h3v2h-3v-2zm-4-5h2v2h-2v-2z" />
-            </svg>
-            Общий QR-код портала
-          </button>
+
+          <div class="glass-card">
+            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Все группы НКТИ (17 групп)</h3>
+            <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
+              Добавит сразу все 17 групп колледжа в один клик с защитой от дубликатов.
+            </p>
+            <button id="addCollegeGroupsTabBtn" type="button" class="btn btn-soft btn-sm">
+              Добавить группы колледжа
+            </button>
+          </div>
         </div>
 
-        <!-- Форма добавления группы -->
-        <form id="addGroupForm" class="bg-white rounded-2xl border border-warmborder p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row gap-3">
-          <input id="newGroupNameInput" type="text" required placeholder="Название новой группы (например: Группа 101)" class="flex-1 px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
-          <button type="submit" class="px-6 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition shrink-0">
-            Добавить группу
-          </button>
-        </form>
+        <div class="glass-card" style="margin-bottom: 18px;">
+          <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 12px;">Добавить группу вручную</h3>
+          <form id="addGroupForm" class="inline-form">
+            <input id="newGroupNameInput" type="text" class="input" required maxlength="32" placeholder="Например: БАС-26" />
+            <button type="submit" class="btn btn-primary">Добавить</button>
+          </form>
+        </div>
 
-        <!-- Список групп -->
-        <div id="teacherGroupsList" class="space-y-3"></div>
-        <div id="teacherEmptyGroups" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-          Список групп пуст. Добавьте первую группу выше.
+        <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 12px;">Список групп</h3>
+        <div id="adminGroupsList" class="admin-list"></div>
+        <div id="adminGroupsEmpty" class="empty-state hidden">
+          <h3>Группы ещё не добавлены</h3>
+          <p>Нажмите «Добавить группы колледжа» выше или создайте группу вручную.</p>
         </div>
       </div>
 
       <!-- ВКЛАДКА 3: НАСТРОЙКИ -->
-      <div id="tabSettings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Смена пароля -->
-        <div class="bg-white rounded-2xl border border-warmborder p-5 shadow-sm">
-          <h3 class="font-bold text-navy text-base mb-1">Пароль кабинета преподавателя</h3>
-          <p class="text-xs text-slate-500 mb-4">Новый пароль сохраняется в базе данных Firebase (документ settings/portal).</p>
-          <form id="changePasswordForm" class="space-y-3">
-            <input id="newPasswordInput" type="text" required minlength="3" maxlength="24" placeholder="Введите новый пароль" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold transition">
-              Сохранить пароль
-            </button>
-          </form>
-        </div>
+      <div id="tabSettings" class="hidden">
+        <div class="form-grid-2">
+          <div class="glass-card">
+            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Пароль кабинета преподавателя</h3>
+            <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
+              Стандартный пароль: <strong>1234</strong>. Новый пароль сохраняется в облачной базе Firestore.
+            </p>
+            <form id="changePasswordForm" style="display: flex; flex-direction: column; gap: 12px;">
+              <input id="newPasswordInput" type="text" class="input" required minlength="3" maxlength="24" placeholder="Введите новый пароль" />
+              <button type="submit" class="btn btn-primary">Сохранить</button>
+            </form>
+            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--glass-border); font-size: 13px; color: var(--text-muted);">
+              Облачная база: <strong>Firebase Firestore (college-75aa7)</strong>
+            </div>
+          </div>
 
-        <!-- Демо-данные -->
-        <div class="bg-white rounded-2xl border border-warmborder p-5 shadow-sm">
-          <h3 class="font-bold text-navy text-base mb-1">Загрузить демо-данные</h3>
-          <p class="text-xs text-slate-500 mb-4">
-            Создаст 3 учебные группы (101, 204, 312) и 3 примера тем по истории России с готовыми карточками-заданиями, чтобы сразу показать портал в действии.
-          </p>
-          <button id="loadDemoBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300 text-sm font-semibold transition">
-            Загрузить демо-данные
-          </button>
+          <div class="glass-card">
+            <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Быстрый старт</h3>
+            <p style="margin: 0 0 16px; font-size: 13.5px; color: var(--text-secondary);">
+              Заполните портал группами колледжа или тестовыми заданиями в один клик.
+            </p>
+
+            <div class="form-section" style="margin-bottom: 12px;">
+              <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">Все группы НКТИ (17 групп)</div>
+              <p style="margin: 0 0 12px; font-size: 12.5px; color: var(--text-muted);">
+                ТО-26, СЭ-26, ВЕБ-26, ОП-26, БАС-26, РА-26, СВ-26, МД-26, ПМ-26, ТО-25, СЭ-25, ИС-25, ЭД-25, БАС-25, РА-25, МД-25, ПМ-25.
+              </p>
+              <button id="addCollegeGroupsSettingsBtn" type="button" class="btn btn-primary btn-sm">
+                Добавить группы колледжа (17 групп)
+              </button>
+            </div>
+
+            <div class="form-section" style="margin-bottom: 0;">
+              <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">Демо-данные по истории</div>
+              <p style="margin: 0 0 12px; font-size: 12.5px; color: var(--text-muted);">
+                Создаст 3 примера тем с карточками-заданиями для групп БАС-26, ОП-26 и РА-25 без дубликатов.
+              </p>
+              <button id="loadDemoBtn" type="button" class="btn btn-secondary btn-sm">
+                Загрузить демо-данные
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== ПОДВАЛ ==================== -->
-  <footer class="border-t border-warmborder bg-white/80 py-4 mt-8">
-    <div class="max-w-5xl mx-auto px-4 text-center text-xs text-slate-500">
-      Учебный портал «История — НКТИ» (г. Нижнекамск) · Преподаватель: <span class="font-semibold text-navy">Дудорова Римма Юриковна</span>
-    </div>
+  <!-- Подвал -->
+  <footer class="site-footer">
+    История — НКТИ (г. Нижнекамск) · Преподаватель: <strong>Дудорова Римма Юриковна</strong>
   </footer>
 
-  <!-- ==================== МОДАЛКА QR-КОДА ==================== -->
-  <div id="qrModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-warmborder animate-fade-in max-h-[95vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-2 mb-3">
-        <div>
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">Быстрый доступ по QR-коду</span>
-          <h3 id="qrModalTitle" class="font-bold text-lg text-navy leading-snug"></h3>
-        </div>
-        <button id="closeQrModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">✕</button>
-      </div>
-
-      <!-- Крупный QR-код -->
-      <div class="bg-warmbg border border-warmborder rounded-2xl p-5 flex flex-col items-center text-center mb-4">
-        <div id="qrCanvasHost" class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 inline-block"></div>
-        <p class="text-xs font-semibold text-navy mt-3">Преподаватель: Дудорова Римма Юриковна</p>
-        <p id="qrModalUrl" class="text-[11px] text-slate-500 break-all mt-1 max-w-full"></p>
-      </div>
-
-      <!-- Кнопки действий -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <button id="downloadQrPngBtn" type="button" class="px-4 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold transition flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+  <!-- ==================== МОДАЛКА: ВХОД ПРЕПОДАВАТЕЛЯ ==================== -->
+  <div id="loginModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 class="modal-title">Вход в кабинет</h3>
+        <button id="closeLoginModalBtn" type="button" class="close-btn" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
           </svg>
-          Скачать (PNG)
-        </button>
-        <button id="printQrBtn" type="button" class="px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-navy border border-amber-300 text-sm font-semibold transition flex items-center justify-center gap-2">
-          <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          Распечатать
         </button>
       </div>
-      <button id="copyQrUrlBtn" type="button" class="w-full mt-2.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-sm font-semibold transition">
-        Скопировать ссылку
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== ЛИСТ А4 ДЛЯ ПЕЧАТИ QR-КОДА ==================== -->
-  <div id="printQrSheet">
-    <p style="font-size: 16px; letter-spacing: 1px; text-transform: uppercase; color: #64748B; margin-bottom: 8px;">
-      НКТИ · г. Нижнекамск · Учебный портал по истории
-    </p>
-    <h1 id="printQrTitle" style="font-size: 32px; font-weight: 800; color: #1B2A4A; margin-bottom: 24px;"></h1>
-    <img id="printQrImg" src="" alt="QR-код" style="width: 340px; height: 340px; border: 2px solid #E5E0D5; border-radius: 16px; padding: 12px; background: #FFFFFF;" />
-    <p style="font-size: 18px; font-weight: 600; color: #1B2A4A; margin-top: 24px;">
-      Наведите камеру телефона, чтобы открыть задания
-    </p>
-    <p style="font-size: 16px; color: #475569; margin-top: 10px;">
-      Преподаватель: <strong>Дудорова Римма Юриковна</strong>
-    </p>
-    <p id="printQrUrl" style="font-size: 12px; color: #94A3B8; margin-top: 18px; word-break: break-all;"></p>
-  </div>
-
-  <!-- ==================== МОДАЛКА ВХОДА ПРЕПОДАВАТЕЛЯ ==================== -->
-  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-warmborder animate-fade-in">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-bold text-lg text-navy">Вход в кабинет</h3>
-        <button id="closeLoginModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
-      </div>
-      <form id="loginForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Пароль преподавателя</label>
-          <input id="loginPasswordInput" type="password" required placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-center text-lg tracking-widest font-bold focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
-          <p id="loginError" class="hidden text-xs text-red-600 font-medium mt-1.5">Неверный пароль</p>
-          <p id="defaultPasswordHint" class="hidden text-xs text-slate-600 mt-2 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-            Пароль по умолчанию: <strong class="text-navy">1234</strong>
-          </p>
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition">
-          Войти
-        </button>
+      <p style="margin: 0 0 14px; font-size: 14px; color: var(--text-secondary);">
+        Введите пароль преподавателя (при первом входе: <strong>1234</strong>).
+      </p>
+      <form id="loginForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <input id="loginPasswordInput" type="password" class="input" required placeholder="Пароль" autocomplete="current-password" />
+        <p id="loginErrorText" class="hidden" style="margin: -4px 0 0; font-size: 13px; color: var(--danger);">
+          Неверный пароль. Попробуйте ещё раз.
+        </p>
+        <button type="submit" class="btn btn-primary btn-full">Войти</button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== МОДАЛКА ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ ==================== -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-warmborder animate-fade-in">
-      <h3 id="confirmTitle" class="font-bold text-lg text-navy mb-2">Подтверждение</h3>
-      <p id="confirmMessage" class="text-sm text-slate-600 mb-5"></p>
-      <div class="flex justify-end gap-2">
-        <button id="confirmCancelBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Отмена</button>
-        <button id="confirmOkBtn" type="button" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">Удалить</button>
+  <!-- ==================== МОДАЛКА: ПОДТВЕРЖДЕНИЕ ==================== -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-width: 390px;">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 id="confirmModalTitle" class="modal-title">Подтверждение</h3>
+        <button id="closeConfirmModalBtn" type="button" class="close-btn" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <p id="confirmModalMessage" style="margin: 0 0 20px; font-size: 14.5px; color: var(--text-secondary);"></p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Отмена</button>
+        <button id="confirmOkBtn" type="button" class="btn btn-danger">Удалить</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО (ЛАЙТБОКС) ==================== -->
-  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/92 flex flex-col">
-    <div class="flex items-center justify-between gap-2 px-4 py-3 bg-black/50 text-white border-b border-white/10">
-      <p id="lightboxTitle" class="text-sm font-semibold truncate"></p>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="zoomOutBtn" type="button" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-lg flex items-center justify-center" title="Уменьшить">−</button>
-        <span id="zoomPercent" class="text-xs font-semibold w-10 text-center">100%</span>
-        <button id="zoomInBtn" type="button" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-lg flex items-center justify-center" title="Приблизить">+</button>
-        <a id="lightboxDownloadBtn" href="#" download="zadanie.jpg" class="px-3 py-2 rounded-lg bg-accent hover:bg-accent-dark text-xs font-semibold transition">
-          Скачать фото
-        </a>
-        <button id="closeLightboxBtn" type="button" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center" title="Закрыть">✕</button>
+  <!-- ==================== МОДАЛКА: QR-КОД ==================== -->
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 class="modal-title">QR-код для студентов</h3>
+        <button id="closeQrModalBtn" type="button" class="close-btn" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
       </div>
-    </div>
 
-    <div class="flex-1 overflow-auto flex items-center justify-center p-4">
-      <img id="lightboxImg" src="" alt="Фото задания" class="max-h-full max-w-full object-contain rounded-lg transition-transform duration-150 origin-center" />
+      <div class="qr-card-preview">
+        <div style="font-size: 11.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;">
+          История · НКТИ (г. Нижнекамск)
+        </div>
+        <div id="qrModalTitle" style="font-family: var(--font-display); font-size: 20px; font-weight: 800; margin-top: 4px;">
+          Учебный портал
+        </div>
+        <div style="font-size: 12.5px; font-weight: 500; color: var(--text-muted); margin-top: 2px;">
+          Дудорова Римма Юриковна
+        </div>
+        <div id="qrBoxWrap" class="qr-box-wrap"></div>
+        <div id="qrUrlText" class="qr-url-box"></div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+        <button id="downloadQrPngBtn" type="button" class="btn btn-primary btn-sm">Скачать постер (PNG)</button>
+        <button id="printQrBtn" type="button" class="btn btn-soft btn-sm">Распечатать (А4)</button>
+      </div>
+      <button id="copyQrUrlBtn" type="button" class="btn btn-secondary btn-sm btn-full">Копировать ссылку</button>
     </div>
   </div>
 
-  <!-- ==================== ТОСТ-УВЕДОМЛЕНИЯ ==================== -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- ==================== ЛАЙТБОКС ПРОСМОТРА ФОТО ==================== -->
+  <div id="lightboxModal" class="lightbox hidden">
+    <div class="lightbox-bar">
+      <div id="lightboxTitle" class="lightbox-title">Задание</div>
+      <div class="lightbox-controls">
+        <button id="lightboxZoomOutBtn" type="button" class="lb-btn" aria-label="Уменьшить">−</button>
+        <button id="lightboxZoomResetBtn" type="button" class="lb-btn">100%</button>
+        <button id="lightboxZoomInBtn" type="button" class="lb-btn" aria-label="Увеличить">+</button>
+        <button id="lightboxDownloadBtn" type="button" class="lb-btn lb-btn-accent">Скачать фото</button>
+        <button id="lightboxCloseBtn" type="button" class="lb-btn">Закрыть</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" class="lightbox-img" alt="Фотография задания" />
+    </div>
+  </div>
 
-  <!-- ==================== СКРИПТ (FIREBASE v10.12.2 + ЛОГИКА) ==================== -->
+  <!-- Область печати А4 -->
+  <div id="printArea">
+    <div class="print-kicker">Учебный портал · История — НКТИ (г. Нижнекамск)</div>
+    <h1 id="printTitle" class="print-title">Учебный портал</h1>
+    <p class="print-teacher">Преподаватель: Дудорова Римма Юриковна</p>
+    <img id="printQrImg" class="print-qr" alt="QR-код" />
+    <p class="print-hint">Наведите камеру телефона, чтобы открыть темы и задания</p>
+    <p id="printUrl" class="print-url"></p>
+  </div>
+
+  <!-- Тосты -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Библиотека QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Логика приложения и Firebase Firestore -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore,
       collection,
       doc,
-      addDoc,
+      getDoc,
       setDoc,
+      addDoc,
       updateDoc,
       deleteDoc,
-      onSnapshot
+      onSnapshot,
+      query,
+      orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Прямая конфигурация Firebase Firestore (без анонимной авторизации)
+    // ==================== ПОДКЛЮЧЕНИЕ К FIREBASE ====================
     const firebaseConfig = {
       apiKey: "AIzaSyBHLg7KQ-NDbV6mDLolQ3TE05LveY-Uf5Y",
       authDomain: "college-75aa7.firebaseapp.com",
@@ -593,1154 +2011,1299 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Коллекции Firestore
     const groupsCol = collection(db, "groups");
     const topicsCol = collection(db, "topics");
-    const portalSettingsDoc = doc(db, "settings", "portal");
+    const settingsDocRef = doc(db, "settings", "config");
 
-    // Состояние приложения
-    const state = {
-      mode: "student", // 'student' | 'teacher'
-      teacherAuth: false,
-      teacherTab: "topics", // 'topics' | 'groups' | 'settings'
-      teacherPassword: "1234",
-      selectedGroupId: null,
-      groups: [],
-      topics: [],
-      draftImageBase64: "",
-      lightboxZoom: 1,
-      confirmCallback: null,
-      activeQr: { title: "", url: "" },
+    const COLLEGE_GROUPS = [
+      "ТО-26", "СЭ-26", "ВЕБ-26", "ОП-26", "БАС-26", "РА-26", "СВ-26", "МД-26", "ПМ-26",
+      "ТО-25", "СЭ-25", "ИС-25", "ЭД-25", "БАС-25", "РА-25", "МД-25", "ПМ-25"
+    ];
+
+    const STATUS_MAP = {
+      active: { label: "Активное", cls: "status-active" },
+      deadline: { label: "Скоро дедлайн", cls: "status-deadline" },
+      soon: { label: "Скоро дедлайн", cls: "status-deadline" },
+      checked: { label: "Проверено", cls: "status-checked" },
+      done: { label: "Проверено", cls: "status-checked" }
     };
 
-    // ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+    // ==================== СОСТОЯНИЕ ====================
+    const state = {
+      groups: [],
+      topics: [],
+      loadedGroups: false,
+      loadedTopics: false,
+      password: "1234",
+      isTeacherMode: false,
+      isTeacherUnlocked: sessionStorage.getItem("nkti_teacher_unlocked") === "1",
+      activeTab: "topics",
+      selectedGroupId: "",
+      studentSearch: "",
+      adminSearch: "",
+      adminGroupFilter: "",
+      editingTopicId: null,
+      pendingImage: "",
+      currentQr: { title: "", url: "", dataUrl: "" },
+      pendingConfirm: null,
+      lightboxZoom: 1,
+      lightboxSrc: "",
+      lightboxName: "zadanie"
+    };
 
-    function escapeHtml(str = "") {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    if (window.location.protocol === "content:" || window.location.protocol === "file:") {
+      document.getElementById("localProtocolBanner").classList.remove("hidden");
+    }
+
+    // ==================== УТИЛИТЫ ====================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast" + (type === "success" ? " success" : type === "error" ? " error" : "");
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function setDbStatus(ok, text) {
+      const badge = document.getElementById("dbStatusBadge");
+      badge.classList.toggle("error", !ok);
+      badge.innerHTML = `<span class="status-dot" style="background: ${ok ? "#059669" : "#DC2626"};"></span><span>${text}</span>`;
+    }
+
+    function handleFirestoreError(err) {
+      console.error("Firestore error:", err);
+      const code = err && err.code ? err.code : "";
+      if (code === "permission-denied") {
+        setDbStatus(false, "Нет доступа (Rules)");
+        showToast("Доступ к базе закрыт правилами Firebase (Rules).", "error");
+      } else if (code === "unavailable") {
+        setDbStatus(false, "Нет сети");
+        showToast("Нет соединения с базой данных. Проверьте интернет.", "error");
+      } else {
+        showToast("Ошибка работы с базой данных. Попробуйте ещё раз.", "error");
+      }
+    }
+
+    function normalizeGroupName(name) {
+      return String(name || "").toLowerCase().replace(/[\s\-_]+/g, "");
+    }
+
+    function getTopicImage(t) {
+      return t.imageData || t.image || t.photoData || t.imageBase64 || t.photo || t.photoUrl || "";
+    }
+
+    function getTopicGroupIds(t) {
+      if (Array.isArray(t.groupIds)) return t.groupIds;
+      if (t.groupId) return [t.groupId];
+      return [];
+    }
+
+    function normalizeStatusValue(st) {
+      if (st === "deadline" || st === "soon") return "deadline";
+      if (st === "checked" || st === "done") return "checked";
+      return "active";
     }
 
     function formatDate(ts) {
-      if (!ts) return "";
-      return new Date(ts).toLocaleDateString("ru-RU", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      });
+      if (!ts) return "Недавно";
+      return new Date(ts).toLocaleDateString("ru-RU", { day: "numeric", month: "short", year: "numeric" });
     }
 
-    function setDbStatus(status) {
-      const desktop = document.getElementById("dbStatusBadge");
-      const mobile = document.getElementById("dbStatusBadgeMobile");
-      if (status === "online") {
-        desktop.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Подключено</span>`;
-        mobile.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Онлайн</span>`;
-      } else if (status === "error") {
-        desktop.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span><span>Ошибка БД</span>`;
-        mobile.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span><span>Ошибка</span>`;
-      }
+    function getBaseUrl() {
+      const u = new URL(window.location.href);
+      u.search = "";
+      u.hash = "";
+      return u.toString();
     }
 
-    function showToast(message, type = "success") {
-      const container = document.getElementById("toastContainer");
-      const el = document.createElement("div");
-      const bg =
-        type === "error"
-          ? "bg-red-700 text-white"
-          : type === "info"
-          ? "bg-accent text-white"
-          : "bg-navy text-white";
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-in max-w-sm sm:ml-auto ${bg}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        el.style.transition = "opacity 0.2s";
-        setTimeout(() => el.remove(), 220);
-      }, 3000);
+    function getGroupUrl(groupId) {
+      const u = new URL(getBaseUrl());
+      if (groupId) u.searchParams.set("group", groupId);
+      return u.toString();
     }
 
-    function showFirestoreError(err) {
-      console.error("Firestore error:", err);
-      setDbStatus("error");
-      const banner = document.getElementById("firestoreErrorBanner");
-      const text = document.getElementById("firestoreErrorText");
-      if (err && err.code === "permission-denied") {
-        text.textContent =
-          "Нет прав на чтение или запись (permission-denied). Проверьте вкладку Rules в Firebase Firestore.";
-      } else {
-        text.textContent =
-          "Не удалось связаться с базой данных Firebase. Проверьте интернет-соединение и настройки Firestore.";
-      }
-      banner.classList.remove("hidden");
-    }
-
-    function copyText(text, successMsg = "Ссылка скопирована!") {
+    function copyToClipboard(text) {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.position = "fixed";
-      ta.style.opacity = "0";
+      ta.style.left = "-9999px";
       document.body.appendChild(ta);
       ta.select();
       try {
         document.execCommand("copy");
-        showToast(successMsg);
-      } catch {
+        showToast("Ссылка скопирована!", "success");
+      } catch (e) {
         showToast("Не удалось скопировать ссылку", "error");
       }
       document.body.removeChild(ta);
     }
 
-    function getBaseUrl() {
-      const url = new URL(window.location.href);
-      url.search = "";
-      url.hash = "";
-      return url.toString();
+    async function shareLink(title, url) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, url });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      copyToClipboard(url);
     }
 
-    function getGroupUrl(groupId) {
-      const url = new URL(getBaseUrl());
-      if (groupId) url.searchParams.set("group", groupId);
-      return url.toString();
+    function triggerDownload(dataUrl, filename) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
 
     function openConfirm(title, message, onOk) {
-      document.getElementById("confirmTitle").textContent = title;
-      document.getElementById("confirmMessage").textContent = message;
-      state.confirmCallback = onOk;
+      document.getElementById("confirmModalTitle").textContent = title;
+      document.getElementById("confirmModalMessage").textContent = message;
+      state.pendingConfirm = onOk;
       document.getElementById("confirmModal").classList.remove("hidden");
     }
 
-    /**
-     * Клиентское сжатие фото через Canvas API:
-     * макс. сторона 1280px, JPEG 0.72, контроль размера < 700 КБ
-     */
-    function compressImage(file) {
+    function closeConfirm() {
+      document.getElementById("confirmModal").classList.add("hidden");
+      state.pendingConfirm = null;
+    }
+
+    // ==================== СЖАТИЕ ФОТО ЧЕРЕЗ CANVAS (< 700 КБ) ====================
+    function compressImageFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Ошибка чтения файла"));
         reader.onload = (e) => {
           const img = new Image();
+          img.onerror = () => reject(new Error("Не удалось открыть изображение"));
           img.onload = () => {
-            const maxSide = 1280;
-            let { width, height } = img;
-            if (width > maxSide || height > maxSide) {
-              if (width >= height) {
-                height = Math.round((height * maxSide) / width);
-                width = maxSide;
+            const maxSide = 1200;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
               } else {
-                width = Math.round((width * maxSide) / height);
-                height = maxSide;
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
               }
             }
-
             const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
+            canvas.width = w;
+            canvas.height = h;
             const ctx = canvas.getContext("2d");
             ctx.fillStyle = "#FFFFFF";
-            ctx.fillRect(0, 0, width, height);
-            ctx.drawImage(img, 0, 0, width, height);
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
 
             let quality = 0.72;
             let dataUrl = canvas.toDataURL("image/jpeg", quality);
-            const maxChars = 700 * 1024 * 1.33; // ~700 КБ в бинарном виде
-
-            while (dataUrl.length > maxChars && quality > 0.25) {
+            while (dataUrl.length > 700 * 1024 && quality > 0.25) {
               quality = Math.max(0.25, quality - 0.1);
               dataUrl = canvas.toDataURL("image/jpeg", quality);
             }
-
-            const sizeKb = Math.round((dataUrl.length * 3) / 4 / 1024);
-            resolve({ dataUrl, sizeKb });
+            resolve(dataUrl);
           };
-          img.onerror = () => reject(new Error("Ошибка чтения картинки"));
           img.src = e.target.result;
         };
-        reader.onerror = () => reject(new Error("Ошибка загрузки файла"));
         reader.readAsDataURL(file);
       });
     }
 
-    /** Генерация демо-карточки задания на Canvas */
-    function generateDemoCard(title, tasks) {
-      const canvas = document.createElement("canvas");
-      canvas.width = 800;
-      canvas.height = 980;
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#FAF8F3";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = "#1B2A4A";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
-
-      ctx.fillStyle = "#1B2A4A";
-      ctx.font = "bold 22px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("НКТИ (г. Нижнекамск) • ИСТОРИЯ РОССИИ", canvas.width / 2, 85);
-
-      ctx.strokeStyle = "#CBD5E1";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(70, 112);
-      ctx.lineTo(canvas.width - 70, 112);
-      ctx.stroke();
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#0F172A";
-      ctx.font = "bold 28px Inter, sans-serif";
-      let y = 170;
-      wrapLines(ctx, title, 660).forEach((line) => {
-        ctx.fillText(line, 70, y);
-        y += 38;
-      });
-
-      y += 25;
-      ctx.fillStyle = "#2563EB";
-      ctx.font = "bold 20px Inter, sans-serif";
-      ctx.fillText("Задания к теме:", 70, y);
-      y += 40;
-
-      ctx.fillStyle = "#1E293B";
-      ctx.font = "20px Inter, sans-serif";
-      tasks.forEach((task, i) => {
-        wrapLines(ctx, `${i + 1}. ${task}`, 650).forEach((line) => {
-          ctx.fillText(line, 75, y);
-          y += 32;
-        });
-        y += 18;
-      });
-
-      ctx.fillStyle = "#64748B";
-      ctx.font = "italic 16px Inter, sans-serif";
-      ctx.fillText("Преподаватель: Дудорова Римма Юриковна", 70, 910);
-
-      return canvas.toDataURL("image/jpeg", 0.72);
-    }
-
-    function wrapLines(ctx, text, maxWidth) {
+    // ==================== ГЕНЕРАЦИЯ ДЕМО-КАРТОЧКИ ====================
+    function wrapText(ctx, text, x, y, maxW, lh) {
       const words = text.split(" ");
-      const lines = [];
       let line = "";
-      words.forEach((w) => {
-        const test = line ? `${line} ${w}` : w;
-        if (ctx.measureText(test).width > maxWidth && line) {
-          lines.push(line);
-          line = w;
+      let curY = y;
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + " " + words[i] : words[i];
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, curY);
+          line = words[i];
+          curY += lh;
         } else {
           line = test;
         }
+      }
+      if (line) {
+        ctx.fillText(line, x, curY);
+        curY += lh;
+      }
+      return curY;
+    }
+
+    function createDemoCardImage(title, points) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 960;
+      canvas.height = 660;
+      const ctx = canvas.getContext("2d");
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bgGrad.addColorStop(0, "#EEF2FF");
+      bgGrad.addColorStop(1, "#F8FAFC");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(28, 28, canvas.width - 56, canvas.height - 56);
+      ctx.strokeStyle = "rgba(99, 102, 241, 0.22)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+
+      const headerGrad = ctx.createLinearGradient(28, 28, canvas.width - 28, 106);
+      headerGrad.addColorStop(0, "#4F46E5");
+      headerGrad.addColorStop(1, "#7C3AED");
+      ctx.fillStyle = headerGrad;
+      ctx.fillRect(28, 28, canvas.width - 56, 78);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 22px Inter, Arial, sans-serif";
+      ctx.fillText("ИСТОРИЯ · НКТИ (Г. НИЖНЕКАМСК)", 60, 75);
+
+      ctx.fillStyle = "#0F172A";
+      ctx.font = "bold 34px Manrope, Arial, sans-serif";
+      wrapText(ctx, title, 60, 160, canvas.width - 120, 44);
+
+      ctx.fillStyle = "#4F46E5";
+      ctx.font = "bold 19px Inter, Arial, sans-serif";
+      ctx.fillText("Вопросы к заданию:", 60, 260);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "23px Inter, Arial, sans-serif";
+      let y = 308;
+      points.forEach((p, idx) => {
+        y = wrapText(ctx, `${idx + 1}. ${p}`, 60, y, canvas.width - 120, 34) + 16;
       });
-      if (line) lines.push(line);
-      return lines;
+
+      ctx.fillStyle = "#64748B";
+      ctx.font = "19px Inter, Arial, sans-serif";
+      ctx.fillText("Преподаватель: Дудорова Римма Юриковна", 60, canvas.height - 54);
+
+      return canvas.toDataURL("image/jpeg", 0.78);
     }
 
-    // ==================== ГЕНЕРАТОР QR-КОДОВ ====================
-
-    function openQrModal(title, url) {
-      state.activeQr = { title, url };
-      document.getElementById("qrModalTitle").textContent = title;
-      document.getElementById("qrModalUrl").textContent = url;
-
-      const host = document.getElementById("qrCanvasHost");
-      host.innerHTML = "";
-
-      if (typeof window.QRCode === "undefined") {
-        host.innerHTML = `<p class="text-xs text-red-600 p-4">Библиотека QR-кода не загрузилась. Проверьте интернет.</p>`;
-      } else {
-        new window.QRCode(host, {
-          text: url,
-          width: 240,
-          height: 240,
-          colorDark: "#1B2A4A",
-          colorLight: "#FFFFFF",
-          correctLevel: window.QRCode.CorrectLevel.M,
-        });
-      }
-
-      document.getElementById("qrModal").classList.remove("hidden");
-    }
-
-    function getQrDataUrl() {
-      const host = document.getElementById("qrCanvasHost");
-      const canvas = host.querySelector("canvas");
-      if (canvas) return canvas.toDataURL("image/png");
-      const img = host.querySelector("img");
-      if (img && img.src) return img.src;
-      return null;
-    }
-
-    /** Формирует красивую карточку-постер на Canvas и скачивает PNG */
-    function downloadQrPosterPng() {
-      const qrSrc = getQrDataUrl();
-      if (!qrSrc) {
-        showToast("Не удалось сформировать QR-код", "error");
-        return;
-      }
-
-      const qrImg = new Image();
-      qrImg.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 900;
-        canvas.height = 1160;
-        const ctx = canvas.getContext("2d");
-
-        // Тёплый академический фон
-        ctx.fillStyle = "#F7F5F0";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Внутренняя белая карточка
-        ctx.fillStyle = "#FFFFFF";
-        ctx.strokeStyle = "#1B2A4A";
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.roundRect(45, 45, canvas.width - 90, canvas.height - 90, 28);
-        ctx.fill();
-        ctx.stroke();
-
-        // Верхняя тёмно-синяя шапка постера
-        ctx.fillStyle = "#1B2A4A";
-        ctx.beginPath();
-        ctx.roundRect(45, 45, canvas.width - 90, 150, [24, 24, 0, 0]);
-        ctx.fill();
-
-        ctx.fillStyle = "#FCD34D";
-        ctx.font = "bold 24px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("НКТИ · г. Нижнекамск", canvas.width / 2, 108);
-
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "bold 34px Inter, sans-serif";
-        ctx.fillText("Учебный портал «История»", canvas.width / 2, 158);
-
-        // Название группы
-        ctx.fillStyle = "#1B2A4A";
-        ctx.font = "bold 42px Inter, sans-serif";
-        ctx.fillText(state.activeQr.title, canvas.width / 2, 275);
-
-        // Рамка под QR-код
-        const qrSize = 480;
-        const qrX = (canvas.width - qrSize) / 2;
-        const qrY = 325;
-        ctx.strokeStyle = "#E5E0D5";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(qrX - 20, qrY - 20, qrSize + 40, qrSize + 40);
-        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
-
-        // Подпись под QR
-        ctx.fillStyle = "#1B2A4A";
-        ctx.font = "bold 26px Inter, sans-serif";
-        ctx.fillText("Наведите камеру телефона для доступа к заданиям", canvas.width / 2, 895);
-
-        ctx.fillStyle = "#B45309";
-        ctx.font = "600 24px Inter, sans-serif";
-        ctx.fillText("Преподаватель: Дудорова Римма Юриковна", canvas.width / 2, 955);
-
-        ctx.fillStyle = "#64748B";
-        ctx.font = "18px Inter, sans-serif";
-        const shortUrl = state.activeQr.url.length > 68 ? state.activeQr.url.slice(0, 68) + "…" : state.activeQr.url;
-        ctx.fillText(shortUrl, canvas.width / 2, 1020);
-
-        const link = document.createElement("a");
-        const safeName = state.activeQr.title.replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, "_");
-        link.download = `QR_${safeName}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-        showToast("Карточка QR-кода сохранена в PNG");
-      };
-      qrImg.src = qrSrc;
-    }
-
-    /** Печать аккуратного листа А4 с QR-кодом */
-    function printQrA4() {
-      const qrSrc = getQrDataUrl();
-      if (!qrSrc) {
-        showToast("QR-код ещё не готов", "error");
-        return;
-      }
-      document.getElementById("printQrTitle").textContent = state.activeQr.title;
-      document.getElementById("printQrImg").src = qrSrc;
-      document.getElementById("printQrUrl").textContent = state.activeQr.url;
-      setTimeout(() => window.print(), 120);
-    }
-
-    // ==================== ПОДПИСКА НА FIRESTORE ====================
-
-    function startRealtimeSync() {
-      let groupsReady = false;
-      let topicsReady = false;
-
-      const checkReady = () => {
-        if (groupsReady && topicsReady) {
-          document.getElementById("globalLoader").classList.add("hidden");
-          setDbStatus("online");
-          renderApp();
+    // ==================== ЗАГРУЗКА ИЗ FIRESTORE ====================
+    async function loadPassword() {
+      try {
+        const snap = await getDoc(settingsDocRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          state.password = String(data.password || data.teacherPassword || data.adminPassword || "1234");
         }
-      };
+      } catch (err) {
+        console.warn("Не удалось загрузить пароль, используется 1234:", err);
+      }
+    }
 
+    function initRealtime() {
       onSnapshot(
-        groupsCol,
+        query(groupsCol, orderBy("createdAt", "asc")),
         (snap) => {
-          state.groups = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ru"));
-          groupsReady = true;
-          checkReady();
-          renderApp();
-        },
-        (err) => {
-          groupsReady = true;
-          checkReady();
-          showFirestoreError(err);
-        }
-      );
+          state.groups = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          state.loadedGroups = true;
+          setDbStatus(true, "База подключена");
 
-      onSnapshot(
-        topicsCol,
-        (snap) => {
-          state.topics = snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          topicsReady = true;
-          checkReady();
-          renderApp();
-        },
-        (err) => {
-          topicsReady = true;
-          checkReady();
-          showFirestoreError(err);
-        }
-      );
-
-      onSnapshot(
-        portalSettingsDoc,
-        (docSnap) => {
-          if (docSnap.exists() && docSnap.data().password) {
-            state.teacherPassword = String(docSnap.data().password);
-          } else {
-            state.teacherPassword = "1234";
+          const urlGroup = new URLSearchParams(window.location.search).get("group");
+          if (urlGroup && !state.selectedGroupId && state.groups.some((g) => g.id === urlGroup)) {
+            state.selectedGroupId = urlGroup;
           }
+          renderAll();
         },
-        (err) => console.warn("Не удалось прочитать settings/portal:", err)
+        (err) => {
+          state.loadedGroups = true;
+          renderAll();
+          handleFirestoreError(err);
+        }
       );
 
-      // Поддержка прямых ссылок ?group=ID
-      const params = new URLSearchParams(window.location.search);
-      const groupParam = params.get("group");
-      if (groupParam) {
-        state.selectedGroupId = groupParam;
-      }
+      onSnapshot(
+        query(topicsCol, orderBy("createdAt", "desc")),
+        (snap) => {
+          state.topics = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          state.loadedTopics = true;
+          setDbStatus(true, "База подключена");
+          renderAll();
+        },
+        (err) => {
+          state.loadedTopics = true;
+          renderAll();
+          handleFirestoreError(err);
+        }
+      );
     }
 
-    // ==================== РЕНДЕРИНГ ====================
+    // ==================== КАРТОЧКА ЗАДАНИЯ ====================
+    function createTopicCard(topic, mode) {
+      const groupMap = new Map(state.groups.map((g) => [g.id, g.name]));
+      const gIds = getTopicGroupIds(topic);
+      const imgSrc = getTopicImage(topic);
+      const st = STATUS_MAP[topic.status] || STATUS_MAP.active;
 
-    function renderApp() {
-      const studentBtn = document.getElementById("modeStudentBtn");
-      const teacherBtn = document.getElementById("modeTeacherBtn");
+      const card = document.createElement("article");
+      card.className = "topic-card";
 
-      if (state.mode === "student") {
-        studentBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-navy shadow-sm";
-        teacherBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white";
-        document.getElementById("studentView").classList.remove("hidden");
-        document.getElementById("teacherView").classList.add("hidden");
+      // Верх
+      const top = document.createElement("div");
+      top.className = "topic-card-top";
+
+      const badges = document.createElement("div");
+      badges.className = "topic-badges";
+
+      gIds.forEach((id) => {
+        if (groupMap.has(id)) {
+          const tag = document.createElement("span");
+          tag.className = "group-badge";
+          tag.textContent = groupMap.get(id);
+          badges.appendChild(tag);
+        }
+      });
+
+      const statusBadge = document.createElement("span");
+      statusBadge.className = `status-badge ${st.cls}`;
+      statusBadge.innerHTML = `<span class="status-dot"></span><span>${st.label}</span>`;
+      badges.appendChild(statusBadge);
+
+      const dateEl = document.createElement("span");
+      dateEl.className = "topic-date";
+      dateEl.textContent = formatDate(topic.createdAt);
+
+      top.appendChild(badges);
+      top.appendChild(dateEl);
+      card.appendChild(top);
+
+      // Центр
+      const content = document.createElement("div");
+      const titleEl = document.createElement("h3");
+      titleEl.className = "topic-title";
+      titleEl.textContent = topic.title || "Без названия";
+      content.appendChild(titleEl);
+
+      if (topic.description) {
+        const descEl = document.createElement("p");
+        descEl.className = "topic-desc";
+        descEl.textContent = topic.description;
+        content.appendChild(descEl);
+      }
+      card.appendChild(content);
+
+      // Превью фото
+      if (imgSrc) {
+        const preview = document.createElement("div");
+        preview.className = "topic-photo-preview";
+
+        const img = document.createElement("img");
+        img.src = imgSrc;
+        img.alt = topic.title || "Фотография задания";
+        img.loading = "lazy";
+        preview.appendChild(img);
+
+        const pill = document.createElement("span");
+        pill.className = "photo-overlay-pill";
+        pill.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+            <path d="M11 8v6"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+          Открыть фото
+        `;
+        preview.appendChild(pill);
+        preview.addEventListener("click", () => openLightbox(imgSrc, topic.title || "Задание"));
+        card.appendChild(preview);
+      }
+
+      // Низ (футер)
+      const footer = document.createElement("div");
+      footer.className = "topic-card-footer";
+
+      const metaList = document.createElement("div");
+      metaList.className = "topic-meta-list";
+
+      if (topic.deadline) {
+        const m = document.createElement("span");
+        m.className = "meta-chip";
+        m.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect>
+            <line x1="16" x2="16" y1="2" y2="6"></line>
+            <line x1="8" x2="8" y1="2" y2="6"></line>
+            <line x1="3" x2="21" y1="10" y2="10"></line>
+          </svg>
+          <span></span>
+        `;
+        m.querySelector("span").textContent = topic.deadline;
+        metaList.appendChild(m);
+      }
+
+      if (topic.submissionType) {
+        const m = document.createElement("span");
+        m.className = "meta-chip";
+        m.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          <span></span>
+        `;
+        m.querySelector("span").textContent = topic.submissionType;
+        metaList.appendChild(m);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "topic-actions";
+
+      if (mode === "student") {
+        if (imgSrc) {
+          const viewBtn = document.createElement("button");
+          viewBtn.type = "button";
+          viewBtn.className = "btn btn-primary btn-sm";
+          viewBtn.textContent = "Открыть фото";
+          viewBtn.addEventListener("click", () => openLightbox(imgSrc, topic.title || "Задание"));
+
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "btn btn-secondary btn-sm";
+          dlBtn.textContent = "Скачать";
+          dlBtn.addEventListener("click", () => {
+            const safeName = (topic.title || "zadanie").replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
+            triggerDownload(imgSrc, `${safeName}.jpg`);
+          });
+
+          actions.appendChild(viewBtn);
+          actions.appendChild(dlBtn);
+        }
+      } else {
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn btn-secondary btn-sm";
+        editBtn.textContent = "Редактировать";
+        editBtn.addEventListener("click", () => startEditTopic(topic));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger btn-sm";
+        delBtn.textContent = "Удалить";
+        delBtn.addEventListener("click", () => {
+          openConfirm("Удалить задание?", `Тема «${topic.title}» будет удалена для всех групп.`, async () => {
+            try {
+              await deleteDoc(doc(db, "topics", topic.id));
+              showToast("Задание удалено", "success");
+            } catch (err) {
+              handleFirestoreError(err);
+            }
+          });
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+      }
+
+      footer.appendChild(metaList);
+      footer.appendChild(actions);
+      card.appendChild(footer);
+
+      return card;
+    }
+
+    // ==================== ОТРИСОВКА ====================
+    function renderAll() {
+      document.getElementById("tabTopicsCount").textContent = state.topics.length;
+      document.getElementById("tabGroupsCount").textContent = state.groups.length;
+
+      if (state.isTeacherMode) {
+        document.getElementById("studentSection").classList.add("hidden");
+        document.getElementById("teacherSection").classList.remove("hidden");
+        document.getElementById("toggleModeLabelFull").textContent = "Режим студента";
+        document.getElementById("toggleModeLabelShort").textContent = "Студентам";
+        document.getElementById("headerLogoutBtn").classList.remove("hidden");
+        renderTeacherCabinet();
+      } else {
+        document.getElementById("teacherSection").classList.add("hidden");
+        document.getElementById("studentSection").classList.remove("hidden");
+        document.getElementById("toggleModeLabelFull").textContent = "Кабинет преподавателя";
+        document.getElementById("toggleModeLabelShort").textContent = "Кабинет";
+        document.getElementById("headerLogoutBtn").classList.toggle("hidden", !state.isTeacherUnlocked);
         renderStudentView();
-      } else {
-        teacherBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition bg-white text-navy shadow-sm";
-        studentBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white";
-        document.getElementById("studentView").classList.add("hidden");
-        document.getElementById("teacherView").classList.remove("hidden");
-        renderTeacherView();
       }
     }
 
-    // ---------- РЕЖИМ СТУДЕНТА ----------
     function renderStudentView() {
-      const group = state.groups.find((g) => g.id === state.selectedGroupId);
-      if (group) {
-        document.getElementById("studentGroupsScreen").classList.add("hidden");
-        document.getElementById("studentTopicsScreen").classList.remove("hidden");
-        renderStudentGroupTopics(group);
+      const scroller = document.getElementById("groupPillsScroller");
+      const skeleton = document.getElementById("studentSkeleton");
+      const grid = document.getElementById("studentTopicsGrid");
+      const emptyEl = document.getElementById("studentEmptyState");
+
+      if (!state.loadedGroups || !state.loadedTopics) {
+        skeleton.classList.remove("hidden");
+        grid.classList.add("hidden");
+        emptyEl.classList.add("hidden");
+        return;
+      }
+      skeleton.classList.add("hidden");
+
+      // Лента пилюль
+      scroller.innerHTML = "";
+      const allPill = document.createElement("button");
+      allPill.type = "button";
+      allPill.className = "group-pill" + (state.selectedGroupId === "" ? " active" : "");
+      allPill.innerHTML = `<span>Все группы</span><span class="pill-count">${state.topics.length}</span>`;
+      allPill.addEventListener("click", () => selectStudentGroup(""));
+      scroller.appendChild(allPill);
+
+      state.groups.forEach((g) => {
+        const count = state.topics.filter((t) => getTopicGroupIds(t).includes(g.id)).length;
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "group-pill" + (state.selectedGroupId === g.id ? " active" : "");
+        pill.innerHTML = `<span></span><span class="pill-count">${count}</span>`;
+        pill.querySelector("span").textContent = g.name;
+        pill.addEventListener("click", () => selectStudentGroup(g.id));
+        scroller.appendChild(pill);
+      });
+
+      // Фильтрация
+      const q = state.studentSearch.trim().toLowerCase();
+      const groupMap = new Map(state.groups.map((g) => [g.id, g.name.toLowerCase()]));
+
+      const filtered = state.topics.filter((t) => {
+        const gIds = getTopicGroupIds(t);
+        if (state.selectedGroupId && !gIds.includes(state.selectedGroupId)) return false;
+        if (!q) return true;
+        const title = String(t.title || "").toLowerCase();
+        const desc = String(t.description || "").toLowerCase();
+        const groupMatch = gIds.some((id) => (groupMap.get(id) || "").includes(q));
+        return title.includes(q) || desc.includes(q) || groupMatch;
+      });
+
+      // Инфо-панель выбранной группы / портала
+      const selectedGroup = state.groups.find((g) => g.id === state.selectedGroupId);
+      if (selectedGroup) {
+        document.getElementById("selectedGroupAvatar").textContent = selectedGroup.name.slice(0, 3).toUpperCase();
+        document.getElementById("selectedGroupName").textContent = `Группа ${selectedGroup.name}`;
+        document.getElementById("selectedGroupMeta").textContent = `Найдено заданий: ${filtered.length}`;
       } else {
-        document.getElementById("studentGroupsScreen").classList.remove("hidden");
-        document.getElementById("studentTopicsScreen").classList.add("hidden");
-        renderStudentGroupsGrid();
+        document.getElementById("selectedGroupAvatar").textContent = "ВСЕ";
+        document.getElementById("selectedGroupName").textContent = "Все группы";
+        document.getElementById("selectedGroupMeta").textContent = `Всего заданий: ${filtered.length}`;
       }
-    }
 
-    function renderStudentGroupsGrid() {
-      const q = (document.getElementById("studentGroupSearch").value || "").trim().toLowerCase();
-      const grid = document.getElementById("studentGroupsGrid");
-      const empty = document.getElementById("studentEmptyGroups");
-
-      if (state.groups.length === 0) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-      empty.classList.add("hidden");
-
-      const filtered = state.groups.filter((g) => (g.name || "").toLowerCase().includes(q));
+      grid.innerHTML = "";
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-warmborder p-6 text-center text-sm text-slate-500">Группа «${escapeHtml(q)}» не найдена</div>`;
+        grid.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
         return;
       }
 
-      grid.innerHTML = filtered
-        .map((g) => {
-          const count = state.topics.filter((t) => Array.isArray(t.groupIds) && t.groupIds.includes(g.id)).length;
-          return `
-            <button type="button" data-open-group="${g.id}" class="text-left bg-white rounded-2xl border border-warmborder p-5 shadow-sm hover:border-navy hover:shadow-md transition flex items-center justify-between gap-3">
-              <div>
-                <h3 class="text-lg font-bold text-navy">${escapeHtml(g.name)}</h3>
-                <p class="text-xs text-slate-500 mt-1">Тем с заданиями: ${count}</p>
-              </div>
-              <span class="w-9 h-9 rounded-xl bg-warmbg flex items-center justify-center text-navy shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-              </span>
-            </button>
-          `;
-        })
-        .join("");
-
-      grid.querySelectorAll("[data-open-group]").forEach((btn) => {
-        btn.addEventListener("click", () => selectGroup(btn.getAttribute("data-open-group")));
-      });
+      emptyEl.classList.add("hidden");
+      grid.classList.remove("hidden");
+      filtered.forEach((topic) => grid.appendChild(createTopicCard(topic, "student")));
     }
 
-    function selectGroup(groupId) {
+    function selectStudentGroup(groupId) {
       state.selectedGroupId = groupId;
-      document.getElementById("studentTopicSearch").value = "";
-      const url = new URL(window.location.href);
-      if (groupId) url.searchParams.set("group", groupId);
-      else url.searchParams.delete("group");
-      window.history.replaceState({}, "", url.toString());
+      window.history.replaceState({}, "", getGroupUrl(groupId));
       renderStudentView();
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function renderStudentGroupTopics(group) {
-      document.getElementById("selectedGroupTitle").textContent = group.name;
-      const allGroupTopics = state.topics.filter((t) => Array.isArray(t.groupIds) && t.groupIds.includes(group.id));
-      const q = (document.getElementById("studentTopicSearch").value || "").trim().toLowerCase();
+    // ==================== КАБИНЕТ ПРЕПОДАВАТЕЛЯ ====================
+    function renderTeacherCabinet() {
+      document.querySelectorAll(".seg-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+      document.getElementById("tabTopics").classList.toggle("hidden", state.activeTab !== "topics");
+      document.getElementById("tabGroups").classList.toggle("hidden", state.activeTab !== "groups");
+      document.getElementById("tabSettings").classList.toggle("hidden", state.activeTab !== "settings");
 
-      const filteredTopics = q
-        ? allGroupTopics.filter(
-            (t) =>
-              (t.title || "").toLowerCase().includes(q) ||
-              (t.description || "").toLowerCase().includes(q)
-          )
-        : allGroupTopics;
+      renderTopicGroupCheckboxes();
+      renderAdminFilterSelect();
+      renderAdminTopicsList();
+      renderAdminGroupsList();
+    }
 
-      document.getElementById("selectedGroupCount").textContent =
-        q ? `Найдено: ${filteredTopics.length} из ${allGroupTopics.length}` : `Тем: ${allGroupTopics.length}`;
+    function renderTopicGroupCheckboxes() {
+      const container = document.getElementById("topicGroupsCheckboxes");
+      const hint = document.getElementById("noGroupsHint");
+      const checked = new Set(Array.from(container.querySelectorAll("input.group-cb:checked")).map((c) => c.value));
 
-      const list = document.getElementById("studentTopicsList");
-      const empty = document.getElementById("studentEmptyTopics");
+      container.innerHTML = "";
+      if (state.groups.length === 0) {
+        hint.classList.remove("hidden");
+        return;
+      }
+      hint.classList.add("hidden");
 
-      if (filteredTopics.length === 0) {
-        list.innerHTML = "";
-        document.getElementById("studentEmptyTopicsTitle").textContent = q
-          ? `По запросу «${q}» ничего не найдено`
-          : "Для этой группы тем пока нет";
-        document.getElementById("studentEmptyTopicsSub").textContent = q
-          ? "Попробуйте изменить слово для поиска."
-          : "Как только преподаватель загрузит задание, оно сразу появится здесь.";
+      state.groups.forEach((g) => {
+        const label = document.createElement("label");
+        label.className = "group-chip-label";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "group-cb";
+        cb.value = g.id;
+        if (checked.has(g.id)) cb.checked = true;
+        const span = document.createElement("span");
+        span.textContent = g.name;
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+    }
+
+    function renderAdminFilterSelect() {
+      const sel = document.getElementById("adminGroupFilterSelect");
+      const current = state.adminGroupFilter;
+      sel.innerHTML = '<option value="">Все группы</option>';
+      state.groups.forEach((g) => {
+        const opt = document.createElement("option");
+        opt.value = g.id;
+        opt.textContent = g.name;
+        if (g.id === current) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderAdminTopicsList() {
+      const list = document.getElementById("adminTopicsList");
+      const empty = document.getElementById("adminTopicsEmpty");
+      const q = state.adminSearch.trim().toLowerCase();
+
+      const filtered = state.topics.filter((t) => {
+        if (state.adminGroupFilter && !getTopicGroupIds(t).includes(state.adminGroupFilter)) return false;
+        if (!q) return true;
+        return (
+          String(t.title || "").toLowerCase().includes(q) ||
+          String(t.description || "").toLowerCase().includes(q)
+        );
+      });
+
+      list.innerHTML = "";
+      if (filtered.length === 0) {
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+      filtered.forEach((topic) => list.appendChild(createTopicCard(topic, "teacher")));
+    }
+
+    function renderAdminGroupsList() {
+      const list = document.getElementById("adminGroupsList");
+      const empty = document.getElementById("adminGroupsEmpty");
+      list.innerHTML = "";
+
+      if (state.groups.length === 0) {
         empty.classList.remove("hidden");
         return;
       }
       empty.classList.add("hidden");
 
-      list.innerHTML = filteredTopics
-        .map(
-          (t) => `
-          <article class="bg-white rounded-2xl border border-warmborder p-5 shadow-sm">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-semibold text-slate-500 bg-warmbg px-2.5 py-1 rounded-lg border border-warmborder">
-                ${formatDate(t.createdAt)}
-              </span>
-            </div>
-            <h3 class="text-lg font-bold text-navy mb-2">${escapeHtml(t.title)}</h3>
-            ${
-              t.description
-                ? `<p class="text-sm text-slate-700 bg-warmbg rounded-xl p-3.5 border border-warmborder mb-4 whitespace-pre-line">${escapeHtml(t.description)}</p>`
-                : ""
-            }
-            ${
-              t.imageBase64
-                ? `<div class="mt-2">
-                    <button type="button" data-view-photo="${t.id}" class="block w-full sm:max-w-md rounded-xl overflow-hidden border border-warmborder bg-slate-100 group focus:outline-none">
-                      <img src="${t.imageBase64}" alt="Фото задания" class="w-full max-h-80 object-cover group-hover:scale-[1.02] transition duration-200" />
-                    </button>
-                    <div class="flex flex-wrap items-center gap-3 mt-3">
-                      <button type="button" data-view-photo="${t.id}" class="px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-semibold hover:bg-navy-dark transition">
-                        Открыть на весь экран
-                      </button>
-                      <a href="${t.imageBase64}" download="zadanie_${t.id.slice(0, 6)}.jpg" class="px-4 py-2.5 rounded-xl bg-slate-100 text-navy text-xs font-semibold hover:bg-slate-200 transition">
-                        Скачать фото
-                      </a>
-                    </div>
-                  </div>`
-                : `<p class="text-xs text-slate-400 italic">Фото задания не прикреплено</p>`
-            }
-          </article>
-        `
-        )
-        .join("");
+      state.groups.forEach((g) => {
+        const count = state.topics.filter((t) => getTopicGroupIds(t).includes(g.id)).length;
+        const row = document.createElement("div");
+        row.className = "admin-group-row";
 
-      list.querySelectorAll("[data-view-photo]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const topic = state.topics.find((x) => x.id === btn.getAttribute("data-view-photo"));
-          if (topic && topic.imageBase64) {
-            openLightbox(topic.imageBase64, topic.title);
-          }
-        });
-      });
-    }
+        const info = document.createElement("div");
+        info.innerHTML = `<div style="font-weight: 700; font-size: 16px;"></div><div style="font-size: 12.5px; color: var(--text-muted);">Заданий: ${count}</div>`;
+        info.firstChild.textContent = g.name;
 
-    // ---------- КАБИНЕТ ПРЕПОДАВАТЕЛЯ ----------
-    function renderTeacherView() {
-      document.getElementById("tabGroupsBadge").textContent = state.groups.length;
-      document.getElementById("tabTopicsBadge").textContent = state.topics.length;
+        const actions = document.createElement("div");
+        actions.className = "topic-actions";
 
-      document.querySelectorAll(".teacher-tab").forEach((btn) => {
-        const active = btn.getAttribute("data-tab") === state.teacherTab;
-        btn.className = `teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition ${
-          active
-            ? "bg-navy text-white shadow-sm"
-            : "bg-white text-slate-600 border border-warmborder hover:text-navy"
-        }`;
-      });
+        const qrBtn = document.createElement("button");
+        qrBtn.type = "button";
+        qrBtn.className = "btn btn-soft btn-sm";
+        qrBtn.textContent = "QR-код";
+        qrBtn.addEventListener("click", () => openQrModal(`Группа ${g.name}`, getGroupUrl(g.id)));
 
-      document.getElementById("tabTopics").classList.toggle("hidden", state.teacherTab !== "topics");
-      document.getElementById("tabGroups").classList.toggle("hidden", state.teacherTab !== "groups");
-      document.getElementById("tabSettings").classList.toggle("hidden", state.teacherTab !== "settings");
+        const linkBtn = document.createElement("button");
+        linkBtn.type = "button";
+        linkBtn.className = "btn btn-secondary btn-sm";
+        linkBtn.textContent = "Ссылка";
+        linkBtn.addEventListener("click", () => copyToClipboard(getGroupUrl(g.id)));
 
-      renderTopicFormGroups();
-      renderTeacherGroups();
-      renderTeacherTopics();
-    }
-
-    function renderTopicFormGroups(preselectedIds = null) {
-      const box = document.getElementById("topicGroupsCheckboxes");
-      const warn = document.getElementById("topicGroupsEmptyWarn");
-
-      const currentChecked =
-        preselectedIds ||
-        Array.from(box.querySelectorAll("input:checked")).map((cb) => cb.value);
-
-      if (state.groups.length === 0) {
-        box.innerHTML = "";
-        warn.classList.remove("hidden");
-        return;
-      }
-      warn.classList.add("hidden");
-
-      box.innerHTML = state.groups
-        .map(
-          (g) => `
-          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-warmborder cursor-pointer hover:border-navy text-sm">
-            <input type="checkbox" value="${g.id}" ${currentChecked.includes(g.id) ? "checked" : ""} class="group-cb accent-navy w-4 h-4 rounded" />
-            <span class="truncate font-medium text-slate-800">${escapeHtml(g.name)}</span>
-          </label>
-        `
-        )
-        .join("");
-    }
-
-    function renderTeacherGroups() {
-      const list = document.getElementById("teacherGroupsList");
-      const empty = document.getElementById("teacherEmptyGroups");
-
-      if (state.groups.length === 0) {
-        list.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-      empty.classList.add("hidden");
-
-      list.innerHTML = state.groups
-        .map((g) => {
-          const count = state.topics.filter((t) => Array.isArray(t.groupIds) && t.groupIds.includes(g.id)).length;
-          return `
-            <div class="bg-white rounded-2xl border border-warmborder p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h4 class="font-bold text-navy text-base">${escapeHtml(g.name)}</h4>
-                <p class="text-xs text-slate-500">Заданий: ${count}</p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" data-qr-group="${g.id}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-navy text-xs font-semibold transition">
-                  <svg class="w-3.5 h-3.5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3v4h-3v-4zm4-3h3v3h-3v-3zm0 5h3v2h-3v-2zm-4-5h2v2h-2v-2z" />
-                  </svg>
-                  QR-код
-                </button>
-                <button type="button" data-copy-link="${g.id}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-semibold transition">
-                  Ссылка
-                </button>
-                <button type="button" data-del-group="${g.id}" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
-                  Удалить
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-
-      list.querySelectorAll("[data-qr-group]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-qr-group");
-          const g = state.groups.find((x) => x.id === id);
-          if (g) openQrModal(g.name, getGroupUrl(g.id));
-        });
-      });
-
-      list.querySelectorAll("[data-copy-link]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          copyText(getGroupUrl(btn.getAttribute("data-copy-link")), "Прямая ссылка на группу скопирована!");
-        });
-      });
-
-      list.querySelectorAll("[data-del-group]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-del-group");
-          const g = state.groups.find((x) => x.id === id);
-          openConfirm("Удалить группу?", `Группа «${g?.name || ""}» будет удалена.`, async () => {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger btn-sm";
+        delBtn.textContent = "Удалить";
+        delBtn.addEventListener("click", () => {
+          openConfirm("Удалить группу?", `Группа «${g.name}» будет удалена из списка.`, async () => {
             try {
-              await deleteDoc(doc(db, "groups", id));
-              if (state.selectedGroupId === id) state.selectedGroupId = null;
-              showToast("Группа удалена");
+              await deleteDoc(doc(db, "groups", g.id));
+              showToast("Группа удалена", "success");
             } catch (err) {
-              showFirestoreError(err);
+              handleFirestoreError(err);
             }
           });
         });
+
+        actions.appendChild(qrBtn);
+        actions.appendChild(linkBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(info);
+        row.appendChild(actions);
+        list.appendChild(row);
       });
     }
 
-    function renderTeacherTopics() {
-      const list = document.getElementById("teacherTopicsList");
-      const empty = document.getElementById("teacherEmptyTopics");
+    // ==================== РЕДАКТИРОВАНИЕ ТЕМЫ ====================
+    function startEditTopic(topic) {
+      state.editingTopicId = topic.id;
+      state.pendingImage = getTopicImage(topic);
 
-      if (state.topics.length === 0) {
-        list.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-      empty.classList.add("hidden");
-
-      list.innerHTML = state.topics
-        .map((t) => {
-          const groupNames = (t.groupIds || [])
-            .map((id) => state.groups.find((g) => g.id === id)?.name)
-            .filter(Boolean);
-
-          return `
-            <div class="bg-white rounded-2xl border border-warmborder p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-start gap-3 min-w-0">
-                ${
-                  t.imageBase64
-                    ? `<img src="${t.imageBase64}" alt="" class="w-16 h-16 rounded-xl object-cover border border-warmborder shrink-0" />`
-                    : `<div class="w-16 h-16 rounded-xl bg-warmbg border border-warmborder flex items-center justify-center text-[11px] text-slate-400 shrink-0">Нет фото</div>`
-                }
-                <div class="min-w-0">
-                  <p class="text-xs text-slate-400">${formatDate(t.createdAt)}</p>
-                  <h4 class="font-bold text-navy text-base truncate">${escapeHtml(t.title)}</h4>
-                  <div class="flex flex-wrap gap-1.5 mt-1.5">
-                    ${
-                      groupNames.length > 0
-                        ? groupNames
-                            .map((n) => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${escapeHtml(n)}</span>`)
-                            .join("")
-                        : `<span class="text-xs text-red-500">Без группы</span>`
-                    }
-                  </div>
-                </div>
-              </div>
-              <div class="flex gap-2 shrink-0 self-end sm:self-center">
-                <button type="button" data-edit-topic="${t.id}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-semibold transition">
-                  Редактировать
-                </button>
-                <button type="button" data-del-topic="${t.id}" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
-                  Удалить
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-
-      list.querySelectorAll("[data-edit-topic]").forEach((btn) => {
-        btn.addEventListener("click", () => startEditTopic(btn.getAttribute("data-edit-topic")));
-      });
-
-      list.querySelectorAll("[data-del-topic]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-del-topic");
-          const t = state.topics.find((x) => x.id === id);
-          openConfirm("Удалить тему?", `Тема «${t?.title || ""}» будет удалена безвозвратно.`, async () => {
-            try {
-              await deleteDoc(doc(db, "topics", id));
-              showToast("Тема удалена");
-            } catch (err) {
-              showFirestoreError(err);
-            }
-          });
-        });
-      });
-    }
-
-    function startEditTopic(topicId) {
-      const t = state.topics.find((x) => x.id === topicId);
-      if (!t) return;
-      state.teacherTab = "topics";
-      document.getElementById("editTopicId").value = t.id;
-      document.getElementById("topicTitleInput").value = t.title || "";
-      document.getElementById("topicDescInput").value = t.description || "";
-      document.getElementById("topicFormHeading").textContent = "Редактировать задание";
-      document.getElementById("saveTopicBtn").textContent = "Сохранить изменения";
+      document.getElementById("topicFormHeading").textContent = "Редактирование задания";
       document.getElementById("cancelEditTopicBtn").classList.remove("hidden");
+      document.getElementById("saveTopicBtn").textContent = "Сохранить изменения";
 
-      state.draftImageBase64 = t.imageBase64 || "";
-      updatePhotoPreviewUI();
-      renderTeacherView();
-      renderTopicFormGroups(t.groupIds || []);
+      document.getElementById("topicTitleInput").value = topic.title || "";
+      document.getElementById("topicDescInput").value = topic.description || "";
+      document.getElementById("topicStatusSelect").value = normalizeStatusValue(topic.status);
+      document.getElementById("topicDeadlineInput").value = topic.deadline || "";
+      document.getElementById("topicSubmissionInput").value = topic.submissionType || "";
+
+      const selected = new Set(getTopicGroupIds(topic));
+      document.querySelectorAll("#topicGroupsCheckboxes input.group-cb").forEach((cb) => {
+        cb.checked = selected.has(cb.value);
+      });
+
+      if (state.pendingImage) {
+        document.getElementById("photoPreviewImg").src = state.pendingImage;
+        document.getElementById("photoSizeInfo").textContent = `Размер: ~${Math.round(state.pendingImage.length / 1024)} КБ`;
+        document.getElementById("photoPreviewContainer").classList.remove("hidden");
+      } else {
+        document.getElementById("photoPreviewContainer").classList.add("hidden");
+      }
+
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function resetTopicForm() {
+      state.editingTopicId = null;
+      state.pendingImage = "";
       document.getElementById("topicForm").reset();
-      document.getElementById("editTopicId").value = "";
       document.getElementById("topicFormHeading").textContent = "Новое задание";
-      document.getElementById("saveTopicBtn").textContent = "Опубликовать задание";
       document.getElementById("cancelEditTopicBtn").classList.add("hidden");
-      document.getElementById("topicGroupsError").classList.add("hidden");
-      state.draftImageBase64 = "";
-      updatePhotoPreviewUI();
-      renderTopicFormGroups([]);
+      document.getElementById("saveTopicBtn").textContent = "Опубликовать задание";
+      document.getElementById("photoPreviewContainer").classList.add("hidden");
+      document.querySelectorAll("#topicGroupsCheckboxes input.group-cb").forEach((cb) => (cb.checked = false));
     }
 
-    function updatePhotoPreviewUI(sizeKb = null) {
-      const box = document.getElementById("photoPreviewBox");
-      const img = document.getElementById("photoPreviewImg");
-      const label = document.getElementById("photoSizeLabel");
-      if (state.draftImageBase64) {
-        img.src = state.draftImageBase64;
-        const kb = sizeKb || Math.round((state.draftImageBase64.length * 3) / 4 / 1024);
-        label.textContent = `Размер сжатого фото: ~${kb} КБ`;
-        box.classList.remove("hidden");
-      } else {
-        img.src = "";
-        box.classList.add("hidden");
+    // ==================== ПАКЕТНОЕ ДОБАВЛЕНИЕ 17 ГРУПП ====================
+    async function addCollegeGroupsBatch() {
+      const existing = new Set(state.groups.map((g) => normalizeGroupName(g.name)));
+      const missing = COLLEGE_GROUPS.filter((name) => !existing.has(normalizeGroupName(name)));
+
+      if (missing.length === 0) {
+        showToast("Все 17 групп колледжа уже добавлены!", "info");
+        return;
+      }
+
+      showToast(`Добавляем группы (${missing.length})...`, "info");
+      try {
+        const now = Date.now();
+        for (let i = 0; i < missing.length; i++) {
+          await addDoc(groupsCol, { name: missing[i], createdAt: now + i });
+        }
+        showToast(`Добавлено групп: ${missing.length}`, "success");
+      } catch (err) {
+        handleFirestoreError(err);
       }
     }
 
+    // ==================== QR-КОД (QRCODE.JS + РЕЗЕРВНЫЙ API) ====================
+    function getQrDataUrlFromBox(box, fallbackUrl) {
+      const canvas = box.querySelector("canvas");
+      if (canvas) return canvas.toDataURL("image/png");
+      const img = box.querySelector("img");
+      if (img && img.src) return img.src;
+      return `https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=${encodeURIComponent(fallbackUrl)}`;
+    }
+
+    function openQrModal(title, url) {
+      const box = document.getElementById("qrBoxWrap");
+      box.innerHTML = "";
+
+      if (typeof window.QRCode === "function") {
+        try {
+          new window.QRCode(box, {
+            text: url,
+            width: 200,
+            height: 200,
+            colorDark: "#0F172A",
+            colorLight: "#FFFFFF",
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+        } catch (e) {
+          const img = document.createElement("img");
+          img.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}`;
+          img.alt = "QR-код";
+          box.appendChild(img);
+        }
+      } else {
+        const img = document.createElement("img");
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}`;
+        img.alt = "QR-код";
+        box.appendChild(img);
+      }
+
+      state.currentQr = { title, url, dataUrl: "" };
+      setTimeout(() => {
+        state.currentQr.dataUrl = getQrDataUrlFromBox(box, url);
+      }, 60);
+
+      document.getElementById("qrModalTitle").textContent = title;
+      document.getElementById("qrUrlText").textContent = url;
+      document.getElementById("qrModal").classList.remove("hidden");
+    }
+
+    function downloadQrPosterPng() {
+      const { title, url } = state.currentQr;
+      const box = document.getElementById("qrBoxWrap");
+      const qrSrc = state.currentQr.dataUrl || getQrDataUrlFromBox(box, url);
+
+      const qrImg = new Image();
+      qrImg.crossOrigin = "anonymous";
+      qrImg.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 900;
+        canvas.height = 1200;
+        const ctx = canvas.getContext("2d");
+
+        const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        bg.addColorStop(0, "#EEF2FF");
+        bg.addColorStop(1, "#F8FAFC");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(42, 42, canvas.width - 84, canvas.height - 84);
+        ctx.strokeStyle = "#4F46E5";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(42, 42, canvas.width - 84, canvas.height - 84);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#4F46E5";
+        ctx.font = "bold 24px Inter, Arial, sans-serif";
+        ctx.fillText("УЧЕБНЫЙ ПОРТАЛ · ИСТОРИЯ — НКТИ", canvas.width / 2, 130);
+
+        ctx.fillStyle = "#0F172A";
+        ctx.font = "bold 46px Manrope, Arial, sans-serif";
+        ctx.fillText(title, canvas.width / 2, 208);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "600 25px Inter, Arial, sans-serif";
+        ctx.fillText("Преподаватель: Дудорова Римма Юриковна", canvas.width / 2, 260);
+
+        ctx.strokeStyle = "rgba(99, 102, 241, 0.22)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(210, 320, 480, 480);
+        ctx.drawImage(qrImg, 225, 335, 450, 450);
+
+        ctx.fillStyle = "#0F172A";
+        ctx.font = "bold 28px Inter, Arial, sans-serif";
+        ctx.fillText("Наведите камеру телефона,", canvas.width / 2, 885);
+        ctx.fillText("чтобы открыть темы и задания", canvas.width / 2, 926);
+
+        ctx.fillStyle = "#64748B";
+        ctx.font = "19px Inter, Arial, sans-serif";
+        const shortUrl = url.length > 60 ? url.slice(0, 60) + "..." : url;
+        ctx.fillText(shortUrl, canvas.width / 2, 1060);
+
+        const safe = title.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
+        triggerDownload(canvas.toDataURL("image/png"), `QR_${safe}.png`);
+        showToast("Постер PNG сохранён!", "success");
+      };
+      qrImg.onerror = () => showToast("Не удалось сформировать PNG-постер", "error");
+      qrImg.src = qrSrc;
+    }
+
+    function printQrA4() {
+      const { title, url } = state.currentQr;
+      const box = document.getElementById("qrBoxWrap");
+      const qrSrc = state.currentQr.dataUrl || getQrDataUrlFromBox(box, url);
+      document.getElementById("printTitle").textContent = title;
+      document.getElementById("printQrImg").src = qrSrc;
+      document.getElementById("printUrl").textContent = url;
+      window.print();
+    }
+
     // ==================== ЛАЙТБОКС ====================
+    function applyLightboxZoom() {
+      const img = document.getElementById("lightboxImg");
+      img.style.transform = `scale(${state.lightboxZoom})`;
+      img.style.cursor = state.lightboxZoom > 1 ? "zoom-out" : "zoom-in";
+      document.getElementById("lightboxZoomResetBtn").textContent = `${Math.round(state.lightboxZoom * 100)}%`;
+    }
+
     function openLightbox(src, title) {
+      state.lightboxSrc = src;
+      state.lightboxName = (title || "zadanie").replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
       state.lightboxZoom = 1;
-      document.getElementById("lightboxTitle").textContent = title || "Фото задания";
       document.getElementById("lightboxImg").src = src;
-      document.getElementById("lightboxDownloadBtn").href = src;
+      document.getElementById("lightboxTitle").textContent = title || "Задание";
       applyLightboxZoom();
       document.getElementById("lightboxModal").classList.remove("hidden");
-      document.body.style.overflow = "hidden";
-    }
-
-    function applyLightboxZoom() {
-      document.getElementById("lightboxImg").style.transform = `scale(${state.lightboxZoom})`;
-      document.getElementById("zoomPercent").textContent = `${Math.round(state.lightboxZoom * 100)}%`;
-    }
-
-    function closeLightbox() {
-      document.getElementById("lightboxModal").classList.add("hidden");
-      document.body.style.overflow = "";
     }
 
     // ==================== ОБРАБОТЧИКИ СОБЫТИЙ ====================
-    function bindEvents() {
-      // Главная
-      document.getElementById("brandHomeBtn").addEventListener("click", () => {
-        state.mode = "student";
-        selectGroup(null);
-        renderApp();
-      });
+    document.getElementById("brandHomeBtn").addEventListener("click", () => {
+      state.isTeacherMode = false;
+      selectStudentGroup("");
+      renderAll();
+    });
 
-      // Переключение режимов
-      document.getElementById("modeStudentBtn").addEventListener("click", () => {
-        state.mode = "student";
-        renderApp();
-      });
+    document.getElementById("toggleModeBtn").addEventListener("click", () => {
+      if (state.isTeacherMode) {
+        state.isTeacherMode = false;
+        renderAll();
+        return;
+      }
+      if (state.isTeacherUnlocked) {
+        state.isTeacherMode = true;
+        renderAll();
+      } else {
+        document.getElementById("loginErrorText").classList.add("hidden");
+        document.getElementById("loginPasswordInput").value = "";
+        document.getElementById("loginModal").classList.remove("hidden");
+        setTimeout(() => document.getElementById("loginPasswordInput").focus(), 60);
+      }
+    });
 
-      document.getElementById("modeTeacherBtn").addEventListener("click", () => {
-        if (state.teacherAuth) {
-          state.mode = "teacher";
-          renderApp();
-        } else {
-          document.getElementById("loginPasswordInput").value = "";
-          document.getElementById("loginError").classList.add("hidden");
-          document.getElementById("defaultPasswordHint").classList.toggle("hidden", state.teacherPassword !== "1234");
-          document.getElementById("loginModal").classList.remove("hidden");
-          document.getElementById("loginPasswordInput").focus();
-        }
-      });
+    document.getElementById("headerLogoutBtn").addEventListener("click", () => {
+      state.isTeacherUnlocked = false;
+      state.isTeacherMode = false;
+      sessionStorage.removeItem("nkti_teacher_unlocked");
+      renderAll();
+      showToast("Вы вышли из кабинета", "info");
+    });
 
-      // Вход преподавателя
-      document.getElementById("closeLoginModal").addEventListener("click", () => {
+    document.getElementById("closeLoginModalBtn").addEventListener("click", () => {
+      document.getElementById("loginModal").classList.add("hidden");
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = document.getElementById("loginPasswordInput").value.trim();
+      if (entered === state.password) {
+        state.isTeacherUnlocked = true;
+        state.isTeacherMode = true;
+        sessionStorage.setItem("nkti_teacher_unlocked", "1");
         document.getElementById("loginModal").classList.add("hidden");
-      });
+        renderAll();
+        showToast("Добро пожаловать, Римма Юриковна!", "success");
+      } else {
+        document.getElementById("loginErrorText").classList.remove("hidden");
+      }
+    });
 
-      document.getElementById("loginForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const val = document.getElementById("loginPasswordInput").value.trim();
-        if (val === state.teacherPassword) {
-          state.teacherAuth = true;
-          state.mode = "teacher";
-          document.getElementById("loginModal").classList.add("hidden");
-          showToast("Вы вошли в кабинет преподавателя");
-          renderApp();
-        } else {
-          document.getElementById("loginError").classList.remove("hidden");
-        }
-      });
+    // Поиск и очистка в режиме студента
+    const studentSearchInput = document.getElementById("studentSearchInput");
+    const clearStudentSearchBtn = document.getElementById("clearStudentSearchBtn");
 
-      document.getElementById("teacherLogoutBtn").addEventListener("click", () => {
-        state.teacherAuth = false;
-        state.mode = "student";
-        renderApp();
-      });
+    studentSearchInput.addEventListener("input", (e) => {
+      state.studentSearch = e.target.value;
+      clearStudentSearchBtn.classList.toggle("hidden", !state.studentSearch);
+      renderStudentView();
+    });
 
-      // Студенты: поиск групп, поиск тем, назад, QR, ссылка
-      document.getElementById("studentGroupSearch").addEventListener("input", renderStudentGroupsGrid);
-      document.getElementById("studentTopicSearch").addEventListener("input", () => {
-        const group = state.groups.find((g) => g.id === state.selectedGroupId);
-        if (group) renderStudentGroupTopics(group);
-      });
-      document.getElementById("backToGroupsBtn").addEventListener("click", () => selectGroup(null));
-      document.getElementById("copyGroupLinkBtn").addEventListener("click", () => {
-        copyText(getGroupUrl(state.selectedGroupId), "Ссылка скопирована! Отправьте её одногруппникам.");
-      });
-      document.getElementById("studentGroupQrBtn").addEventListener("click", () => {
-        const group = state.groups.find((g) => g.id === state.selectedGroupId);
-        if (group) openQrModal(group.name, getGroupUrl(group.id));
-      });
+    clearStudentSearchBtn.addEventListener("click", () => {
+      state.studentSearch = "";
+      studentSearchInput.value = "";
+      clearStudentSearchBtn.classList.add("hidden");
+      renderStudentView();
+      studentSearchInput.focus();
+    });
 
-      // QR-модалка
-      document.getElementById("portalQrBtn").addEventListener("click", () => {
-        openQrModal("Все группы — История НКТИ", getBaseUrl());
+    document.getElementById("studentQrBtn").addEventListener("click", () => {
+      const g = state.groups.find((x) => x.id === state.selectedGroupId);
+      if (g) {
+        openQrModal(`Группа ${g.name}`, getGroupUrl(g.id));
+      } else {
+        openQrModal("Учебный портал «История — НКТИ»", getBaseUrl());
+      }
+    });
+
+    document.getElementById("studentShareBtn").addEventListener("click", () => {
+      const g = state.groups.find((x) => x.id === state.selectedGroupId);
+      if (g) {
+        shareLink(`История · НКТИ — Группа ${g.name}`, getGroupUrl(g.id));
+      } else {
+        shareLink("История · НКТИ (г. Нижнекамск)", getBaseUrl());
+      }
+    });
+
+    // Вкладки кабинета
+    document.querySelectorAll(".seg-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        renderTeacherCabinet();
       });
-      document.getElementById("closeQrModal").addEventListener("click", () => {
-        document.getElementById("qrModal").classList.add("hidden");
-      });
-      document.getElementById("downloadQrPngBtn").addEventListener("click", downloadQrPosterPng);
-      document.getElementById("printQrBtn").addEventListener("click", printQrA4);
-      document.getElementById("copyQrUrlBtn").addEventListener("click", () => {
-        copyText(state.activeQr.url, "Ссылка скопирована!");
-      });
+    });
 
-      // Вкладки кабинета
-      document.querySelectorAll(".teacher-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.teacherTab = btn.getAttribute("data-tab");
-          renderTeacherView();
-        });
-      });
+    // Выбрать все / Снять все
+    document.getElementById("selectAllGroupsBtn").addEventListener("click", () => {
+      document.querySelectorAll("#topicGroupsCheckboxes input.group-cb").forEach((cb) => (cb.checked = true));
+    });
+    document.getElementById("deselectAllGroupsBtn").addEventListener("click", () => {
+      document.querySelectorAll("#topicGroupsCheckboxes input.group-cb").forEach((cb) => (cb.checked = false));
+    });
 
-      // Выбрать все группы
-      document.getElementById("selectAllGroupsBtn").addEventListener("click", () => {
-        const checkboxes = document.querySelectorAll(".group-cb");
-        const allChecked = Array.from(checkboxes).every((cb) => cb.checked);
-        checkboxes.forEach((cb) => (cb.checked = !allChecked));
-      });
-
-      // Загрузка фото
-      document.getElementById("topicPhotoInput").addEventListener("change", async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const spinner = document.getElementById("photoCompressSpinner");
-        spinner.classList.remove("hidden");
-        try {
-          const { dataUrl, sizeKb } = await compressImage(file);
-          state.draftImageBase64 = dataUrl;
-          updatePhotoPreviewUI(sizeKb);
-        } catch (err) {
-          showToast("Не удалось обработать фото", "error");
-        } finally {
-          spinner.classList.add("hidden");
-          e.target.value = "";
-        }
-      });
-
-      document.getElementById("removePhotoBtn").addEventListener("click", () => {
-        state.draftImageBase64 = "";
-        updatePhotoPreviewUI();
-      });
-
-      document.getElementById("cancelEditTopicBtn").addEventListener("click", resetTopicForm);
-
-      // Сохранение темы
-      document.getElementById("topicForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const groupIds = Array.from(document.querySelectorAll(".group-cb:checked")).map((cb) => cb.value);
-        if (groupIds.length === 0) {
-          document.getElementById("topicGroupsError").classList.remove("hidden");
-          return;
-        }
-        document.getElementById("topicGroupsError").classList.add("hidden");
-
-        const editId = document.getElementById("editTopicId").value;
-        const payload = {
-          title: document.getElementById("topicTitleInput").value.trim(),
-          description: document.getElementById("topicDescInput").value.trim(),
-          groupIds,
-          imageBase64: state.draftImageBase64 || "",
-        };
-
-        const btn = document.getElementById("saveTopicBtn");
-        btn.disabled = true;
-        btn.textContent = "Сохранение...";
-
-        try {
-          if (editId) {
-            await updateDoc(doc(db, "topics", editId), payload);
-            showToast("Задание обновлено");
-          } else {
-            payload.createdAt = Date.now();
-            await addDoc(topicsCol, payload);
-            showToast("Задание опубликовано!");
-          }
-          resetTopicForm();
-        } catch (err) {
-          showFirestoreError(err);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = document.getElementById("editTopicId").value
-            ? "Сохранить изменения"
-            : "Опубликовать задание";
-        }
-      });
-
-      // Добавление группы
-      document.getElementById("addGroupForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const input = document.getElementById("newGroupNameInput");
-        const name = input.value.trim();
-        if (!name) return;
-        try {
-          await addDoc(groupsCol, { name, createdAt: Date.now() });
-          input.value = "";
-          showToast(`Группа «${name}» добавлена`);
-        } catch (err) {
-          showFirestoreError(err);
-        }
-      });
-
-      // Смена пароля
-      document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const input = document.getElementById("newPasswordInput");
-        const pwd = input.value.trim();
-        if (pwd.length < 3) return;
-        try {
-          await setDoc(portalSettingsDoc, { password: pwd }, { merge: true });
-          state.teacherPassword = pwd;
-          input.value = "";
-          showToast("Пароль успешно изменён");
-        } catch (err) {
-          showFirestoreError(err);
-        }
-      });
-
-      // Загрузка демо-данных
-      document.getElementById("loadDemoBtn").addEventListener("click", async () => {
-        showToast("Загружаем демо-данные...", "info");
-        try {
-          const now = Date.now();
-          const g1 = await addDoc(groupsCol, { name: "Группа 101", createdAt: now });
-          const g2 = await addDoc(groupsCol, { name: "Группа 204", createdAt: now + 1 });
-          const g3 = await addDoc(groupsCol, { name: "Группа 312", createdAt: now + 2 });
-
-          await addDoc(topicsCol, {
-            title: "Образование Древнерусского государства",
-            description: "Выполнить в тетради к следующему занятию. Ответить на вопросы с карточки.",
-            groupIds: [g1.id],
-            imageBase64: generateDemoCard("Образование Древнерусского государства", [
-              "Назовите основные предпосылки объединения восточных славян.",
-              "Сравните норманнскую и антинорманнскую теории.",
-              "Какое значение имело принятие христианства в 988 году?",
-            ]),
-            createdAt: now + 10,
-          });
-
-          await addDoc(topicsCol, {
-            title: "Реформы Петра I и создание Российской империи",
-            description: "Составить таблицу основных реформ (военная, административная, церковная).",
-            groupIds: [g1.id, g2.id],
-            imageBase64: generateDemoCard("Реформы Петра I (1689–1725 гг.)", [
-              "Укажите причины и итоги Северной войны.",
-              "В чём суть «Табели о рангах» 1722 года?",
-              "Как реформы повлияли на развитие промышленности России?",
-            ]),
-            createdAt: now + 20,
-          });
-
-          await addDoc(topicsCol, {
-            title: "Великая Отечественная война: коренной перелом (1942–1943)",
-            description: "Особое внимание уделить Сталинградской и Курской битвам.",
-            groupIds: [g3.id],
-            imageBase64: generateDemoCard("Коренной перелом в ВОВ (1942–1943)", [
-              "Назовите хронологические рамки и значение Сталинградской битвы.",
-              "Почему Курская битва завершила коренной перелом?",
-              "Подготовьте краткое сообщение о вкладе Татарстана в Победу.",
-            ]),
-            createdAt: now + 30,
-          });
-
-          showToast("Демо-данные загружены!");
-        } catch (err) {
-          showFirestoreError(err);
-        }
-      });
-
-      // Подтверждение удаления
-      document.getElementById("confirmCancelBtn").addEventListener("click", () => {
-        document.getElementById("confirmModal").classList.add("hidden");
-        state.confirmCallback = null;
-      });
-      document.getElementById("confirmOkBtn").addEventListener("click", async () => {
-        document.getElementById("confirmModal").classList.add("hidden");
-        if (state.confirmCallback) {
-          await state.confirmCallback();
-          state.confirmCallback = null;
-        }
-      });
-
-      // Лайтбокс
-      document.getElementById("closeLightboxBtn").addEventListener("click", closeLightbox);
-      document.getElementById("zoomInBtn").addEventListener("click", () => {
-        state.lightboxZoom = Math.min(3, +(state.lightboxZoom + 0.35).toFixed(2));
-        applyLightboxZoom();
-      });
-      document.getElementById("zoomOutBtn").addEventListener("click", () => {
-        state.lightboxZoom = Math.max(0.6, +(state.lightboxZoom - 0.35).toFixed(2));
-        applyLightboxZoom();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          if (!document.getElementById("lightboxModal").classList.contains("hidden")) closeLightbox();
-          if (!document.getElementById("qrModal").classList.contains("hidden")) {
-            document.getElementById("qrModal").classList.add("hidden");
-          }
-        }
-      });
+    // Загрузка фото
+    async function handleSelectedPhotoFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showToast("Выберите файл изображения", "error");
+        return;
+      }
+      try {
+        showToast("Сжимаем фото...", "info");
+        const compressed = await compressImageFile(file);
+        state.pendingImage = compressed;
+        document.getElementById("photoPreviewImg").src = compressed;
+        document.getElementById("photoSizeInfo").textContent = `Сжато до ~${Math.round(compressed.length / 1024)} КБ`;
+        document.getElementById("photoPreviewContainer").classList.remove("hidden");
+        showToast("Фото готово к публикации", "success");
+      } catch (err) {
+        showToast("Не удалось обработать фото", "error");
+      }
     }
 
+    const dropzone = document.getElementById("photoDropzone");
+    document.getElementById("topicPhotoInput").addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) handleSelectedPhotoFile(e.target.files[0]);
+    });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleSelectedPhotoFile(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById("removePhotoBtn").addEventListener("click", () => {
+      state.pendingImage = "";
+      document.getElementById("topicPhotoInput").value = "";
+      document.getElementById("photoPreviewContainer").classList.add("hidden");
+    });
+
+    document.getElementById("cancelEditTopicBtn").addEventListener("click", resetTopicForm);
+
+    // Сохранение темы
+    document.getElementById("topicForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("topicTitleInput").value.trim();
+      const description = document.getElementById("topicDescInput").value.trim();
+      const status = document.getElementById("topicStatusSelect").value || "active";
+      const deadline = document.getElementById("topicDeadlineInput").value.trim();
+      const submissionType = document.getElementById("topicSubmissionInput").value.trim();
+      const groupIds = Array.from(document.querySelectorAll("#topicGroupsCheckboxes input.group-cb:checked")).map(
+        (cb) => cb.value
+      );
+
+      if (!title) return showToast("Введите название темы", "error");
+      if (groupIds.length === 0) return showToast("Выберите хотя бы одну группу", "error");
+
+      const saveBtn = document.getElementById("saveTopicBtn");
+      saveBtn.disabled = true;
+
+      try {
+        const payload = {
+          title,
+          description,
+          status,
+          deadline,
+          submissionType,
+          groupIds,
+          imageData: state.pendingImage
+        };
+
+        if (state.editingTopicId) {
+          await updateDoc(doc(db, "topics", state.editingTopicId), payload);
+          showToast("Задание обновлено!", "success");
+        } else {
+          await addDoc(topicsCol, { ...payload, createdAt: Date.now() });
+          showToast("Задание опубликовано!", "success");
+        }
+        resetTopicForm();
+      } catch (err) {
+        handleFirestoreError(err);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    // Фильтры кабинета
+    document.getElementById("adminTopicSearchInput").addEventListener("input", (e) => {
+      state.adminSearch = e.target.value;
+      renderAdminTopicsList();
+    });
+    document.getElementById("adminGroupFilterSelect").addEventListener("change", (e) => {
+      state.adminGroupFilter = e.target.value;
+      renderAdminTopicsList();
+    });
+
+    // Добавление группы вручную
+    document.getElementById("addGroupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("newGroupNameInput");
+      const name = input.value.trim();
+      if (!name) return;
+
+      const norm = normalizeGroupName(name);
+      if (state.groups.some((g) => normalizeGroupName(g.name) === norm)) {
+        return showToast("Такая группа уже есть в списке", "info");
+      }
+
+      try {
+        await addDoc(groupsCol, { name, createdAt: Date.now() });
+        input.value = "";
+        showToast(`Группа ${name} добавлена!`, "success");
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    });
+
+    document.getElementById("addCollegeGroupsTabBtn").addEventListener("click", addCollegeGroupsBatch);
+    document.getElementById("addCollegeGroupsSettingsBtn").addEventListener("click", addCollegeGroupsBatch);
+    document.getElementById("portalQrBtn").addEventListener("click", () => {
+      openQrModal("Учебный портал «История — НКТИ»", getBaseUrl());
+    });
+
+    // Смена пароля
+    document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nextPass = document.getElementById("newPasswordInput").value.trim();
+      if (nextPass.length < 3) return showToast("Пароль должен быть не короче 3 символов", "error");
+      try {
+        await setDoc(settingsDocRef, { password: nextPass }, { merge: true });
+        state.password = nextPass;
+        document.getElementById("newPasswordInput").value = "";
+        showToast("Новый пароль сохранён!", "success");
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    });
+
+    // Демо-данные
+    document.getElementById("loadDemoBtn").addEventListener("click", async () => {
+      showToast("Загружаем демо-данные...", "info");
+      try {
+        const now = Date.now();
+        const ensureGroup = async (target, offset) => {
+          const norm = normalizeGroupName(target);
+          const found = state.groups.find((g) => normalizeGroupName(g.name) === norm);
+          if (found) return found.id;
+          const ref = await addDoc(groupsCol, { name: target, createdAt: now + offset });
+          return ref.id;
+        };
+
+        const bas26 = await ensureGroup("БАС-26", 0);
+        const op26 = await ensureGroup("ОП-26", 1);
+        const ra25 = await ensureGroup("РА-25", 2);
+
+        await addDoc(topicsCol, {
+          title: "Образование Древнерусского государства",
+          description: "Изучить материал лекции и письменно ответить на 3 вопроса с карточки.",
+          status: "active",
+          deadline: "До следующей пары",
+          submissionType: "Конспект в тетради",
+          groupIds: [bas26],
+          imageData: createDemoCardImage("Образование Древнерусского государства", [
+            "Назовите основные предпосылки объединения восточных славян.",
+            "Сравните норманнскую и антинорманнскую теории.",
+            "Какое значение имело принятие христианства в 988 году?"
+          ]),
+          createdAt: now + 10
+        });
+
+        await addDoc(topicsCol, {
+          title: "Реформы Петра I и создание Российской империи",
+          description: "Составить сравнительную таблицу основных преобразований первой четверти XVIII века.",
+          status: "deadline",
+          deadline: "До 18 декабря",
+          submissionType: "Фото в чат / тетрадь",
+          groupIds: [bas26, op26],
+          imageData: createDemoCardImage("Реформы Петра I (1689–1725 гг.)", [
+            "Укажите причины и итоги Северной войны.",
+            "В чём суть «Табели о рангах» 1722 года?",
+            "Как реформы повлияли на промышленность и флот России?"
+          ]),
+          createdAt: now + 20
+        });
+
+        await addDoc(topicsCol, {
+          title: "Великая Отечественная война: коренной перелом (1942–1943)",
+          description: "Подготовить устный ответ по Сталинградской и Курской битвам.",
+          status: "checked",
+          deadline: "Сдано",
+          submissionType: "Устный ответ",
+          groupIds: [ra25],
+          imageData: createDemoCardImage("Коренной перелом в ВОВ (1942–1943)", [
+            "Назовите хронологические рамки Сталинградской битвы.",
+            "Почему Курская битва завершила коренной перелом?",
+            "Расскажите о вкладе тружеников тыла Татарстана в Победу."
+          ]),
+          createdAt: now + 30
+        });
+
+        showToast("Демо-данные загружены!", "success");
+      } catch (err) {
+        handleFirestoreError(err);
+      }
+    });
+
+    // Подтверждение удаления
+    document.getElementById("closeConfirmModalBtn").addEventListener("click", closeConfirm);
+    document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirm);
+    document.getElementById("confirmOkBtn").addEventListener("click", async () => {
+      const fn = state.pendingConfirm;
+      closeConfirm();
+      if (fn) await fn();
+    });
+
+    // Модалка QR
+    document.getElementById("closeQrModalBtn").addEventListener("click", () => {
+      document.getElementById("qrModal").classList.add("hidden");
+    });
+    document.getElementById("downloadQrPngBtn").addEventListener("click", downloadQrPosterPng);
+    document.getElementById("printQrBtn").addEventListener("click", printQrA4);
+    document.getElementById("copyQrUrlBtn").addEventListener("click", () => {
+      if (state.currentQr.url) copyToClipboard(state.currentQr.url);
+    });
+
+    // Лайтбокс
+    document.getElementById("lightboxZoomInBtn").addEventListener("click", () => {
+      state.lightboxZoom = Math.min(3, +(state.lightboxZoom + 0.35).toFixed(2));
+      applyLightboxZoom();
+    });
+    document.getElementById("lightboxZoomOutBtn").addEventListener("click", () => {
+      state.lightboxZoom = Math.max(0.7, +(state.lightboxZoom - 0.35).toFixed(2));
+      applyLightboxZoom();
+    });
+    document.getElementById("lightboxZoomResetBtn").addEventListener("click", () => {
+      state.lightboxZoom = 1;
+      applyLightboxZoom();
+    });
+    document.getElementById("lightboxImg").addEventListener("click", () => {
+      state.lightboxZoom = state.lightboxZoom > 1 ? 1 : 1.75;
+      applyLightboxZoom();
+    });
+    document.getElementById("lightboxDownloadBtn").addEventListener("click", () => {
+      if (state.lightboxSrc) triggerDownload(state.lightboxSrc, `${state.lightboxName}.jpg`);
+    });
+    document.getElementById("lightboxCloseBtn").addEventListener("click", () => {
+      document.getElementById("lightboxModal").classList.add("hidden");
+    });
+
     // Старт
-    bindEvents();
-    startRealtimeSync();
+    loadPassword();
+    initRealtime();
   </script>
 </body>
 </html>
