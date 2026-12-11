@@ -23,6 +23,7 @@
             navy: '#1B2A4A',
             'navy-dark': '#121E36',
             graphite: '#2B3445',
+            gold: '#D99B26',
             accent: '#2563EB',
             'accent-dark': '#1D4ED8',
           },
@@ -33,6 +34,9 @@
       },
     };
   </script>
+
+  <!-- Библиотека генерации QR-кодов -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
     body {
@@ -65,6 +69,45 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94A3B8;
     }
+
+    /* Стили для QR-контейнера */
+    #qrCanvasHost canvas,
+    #qrCanvasHost img {
+      margin: 0 auto;
+      border-radius: 8px;
+      max-width: 100%;
+      height: auto !important;
+    }
+
+    /* Печать аккуратного листа А4 с QR-кодом */
+    #printQrSheet {
+      display: none;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 15mm;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      body > *:not(#printQrSheet) {
+        display: none !important;
+      }
+      #printQrSheet {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 92vh;
+        text-align: center;
+        border: 3px solid #1B2A4A;
+        border-radius: 20px;
+        padding: 36px 28px;
+        background: #FFFFFF;
+        color: #1B2A4A;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -72,28 +115,48 @@
   <!-- ==================== ШАПКА ==================== -->
   <header class="sticky top-0 z-30 bg-navy text-white shadow-md">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <!-- Название портала -->
-      <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left focus:outline-none group">
-        <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-white/20 transition">
-          <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="font-bold text-lg leading-tight tracking-tight">История — НКТИ</h1>
-          <p class="text-xs text-slate-300">г. Нижнекамск</p>
-        </div>
-      </button>
+      <!-- Название портала и ФИО преподавателя -->
+      <div class="flex items-start justify-between gap-2">
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left focus:outline-none group">
+          <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 group-hover:bg-white/20 transition">
+            <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-bold text-lg leading-tight tracking-tight">История — НКТИ</h1>
+              <span class="text-xs text-slate-300 font-normal">· г. Нижнекамск</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-amber-200/95 font-medium mt-0.5 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0"></span>
+              <span>Преподаватель: Дудорова Римма Юриковна</span>
+            </p>
+          </div>
+        </button>
 
-      <!-- Переключатель режимов -->
-      <nav class="flex bg-navy-dark/80 p-1 rounded-xl border border-white/10 w-full sm:w-auto">
-        <button id="modeStudentBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2">
-          Для старост
-        </button>
-        <button id="modeTeacherBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2">
-          Кабинет преподавателя
-        </button>
-      </nav>
+        <!-- Индикатор статуса подключения (мобильный) -->
+        <span id="dbStatusBadgeMobile" class="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-medium text-slate-200 shrink-0 mt-1">
+          <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+          <span>База</span>
+        </span>
+      </div>
+
+      <!-- Переключатель режимов + статус БД (ПК) -->
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <span id="dbStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium text-slate-200 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+          <span>Подключение...</span>
+        </span>
+        <nav class="flex bg-navy-dark/80 p-1 rounded-xl border border-white/10 w-full sm:w-auto">
+          <button id="modeStudentBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2">
+            Студентам
+          </button>
+          <button id="modeTeacherBtn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-2">
+            Кабинет преподавателя
+          </button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -116,32 +179,35 @@
     <!-- Индикатор загрузки -->
     <div id="globalLoader" class="py-20 flex flex-col items-center justify-center text-center">
       <div class="w-11 h-11 border-4 border-slate-300 border-t-navy rounded-full animate-spin mb-3"></div>
-      <p class="text-slate-600 text-sm font-medium">Загрузка данных портала...</p>
+      <p class="text-slate-600 text-sm font-medium">Загрузка учебных материалов...</p>
     </div>
 
-    <!-- ==================== РЕЖИМ ДЛЯ СТАРОСТ ==================== -->
+    <!-- ==================== РЕЖИМ ДЛЯ СТУДЕНТОВ ==================== -->
     <section id="studentView" class="hidden animate-fade-in">
 
-      <!-- Экран 1: Список групп -->
+      <!-- Экран 1: Выбор группы -->
       <div id="studentGroupsScreen">
         <div class="bg-white rounded-2xl border border-warmborder p-5 sm:p-6 mb-5 shadow-sm">
-          <h2 class="text-xl sm:text-2xl font-bold text-navy mb-1">Выберите учебную группу</h2>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">Учебные задания для студентов</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-navy mb-1">Выберите вашу группу</h2>
           <p class="text-sm text-slate-600 mb-4">
-            Откройте свою группу, чтобы увидеть актуальные темы по истории и скачать фотографии заданий.
+            Откройте свою учебную группу, чтобы посмотреть все темы по истории, найти пропущенные занятия и скачать фотографии заданий.
           </p>
           <div class="relative">
             <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <input id="studentGroupSearch" type="text" placeholder="Поиск группы (например, 101)..." class="w-full pl-11 pr-4 py-3 rounded-xl bg-warmbg border border-warmborder text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition" />
+            <input id="studentGroupSearch" type="text" placeholder="Поиск группы по номеру или названию (например, 101)..." class="w-full pl-11 pr-4 py-3 rounded-xl bg-warmbg border border-warmborder text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition" />
           </div>
         </div>
 
         <!-- Пустое состояние -->
         <div id="studentEmptyGroups" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-          <p class="font-bold text-navy text-lg mb-1">Группы пока не добавлены</p>
+          <p class="font-bold text-navy text-lg mb-1">Учебные группы пока не добавлены</p>
           <p class="text-sm text-slate-500 max-w-md mx-auto">
-            Преподаватель может добавить учебные группы и задания в разделе «Кабинет преподавателя».
+            Преподаватель может добавить группы и задания в разделе «Кабинет преподавателя».
           </p>
         </div>
 
@@ -151,30 +217,49 @@
 
       <!-- Экран 2: Темы выбранной группы -->
       <div id="studentTopicsScreen" class="hidden animate-fade-in">
-        <!-- Верхняя панель -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <!-- Верхняя панель навигации и обмена ссылкой -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 mb-5">
           <button id="backToGroupsBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-warmborder text-navy text-sm font-semibold hover:bg-slate-50 transition shadow-sm">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
-            Назад к группам
+            Все группы
           </button>
 
-          <button id="copyGroupLinkBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy-dark transition shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-            </svg>
-            Скопировать ссылку на группу
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="studentGroupQrBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-navy text-sm font-semibold hover:bg-amber-100 transition shadow-sm">
+              <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3v4h-3v-4zm4-3h3v3h-3v-3zm0 5h3v2h-3v-2zm-4-5h2v2h-2v-2z" />
+              </svg>
+              QR-код группы
+            </button>
+
+            <button id="copyGroupLinkBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy-dark transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+              </svg>
+              Поделиться с одногруппниками
+            </button>
+          </div>
         </div>
 
-        <!-- Заголовок группы -->
-        <div class="bg-white rounded-2xl border border-warmborder p-5 mb-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Учебная группа</span>
-            <h2 id="selectedGroupTitle" class="text-2xl font-bold text-navy"></h2>
+        <!-- Заголовок группы + поиск по темам -->
+        <div class="bg-white rounded-2xl border border-warmborder p-5 mb-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">Учебная группа</span>
+              <h2 id="selectedGroupTitle" class="text-2xl font-bold text-navy"></h2>
+            </div>
+            <span id="selectedGroupCount" class="self-start sm:self-center px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold"></span>
           </div>
-          <span id="selectedGroupCount" class="self-start sm:self-center px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold"></span>
+
+          <!-- Поиск по названию и описанию тем -->
+          <div class="relative">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="studentTopicSearch" type="text" placeholder="Поиск по названию темы или описанию задания..." class="w-full pl-11 pr-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition" />
+          </div>
         </div>
 
         <!-- Список тем -->
@@ -182,8 +267,8 @@
 
         <!-- Если тем нет -->
         <div id="studentEmptyTopics" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-          <p class="font-bold text-navy mb-1">Для этой группы тем пока нет</p>
-          <p class="text-sm text-slate-500">Как только преподаватель загрузит задание, оно сразу появится здесь.</p>
+          <p id="studentEmptyTopicsTitle" class="font-bold text-navy mb-1">Для этой группы тем пока нет</p>
+          <p id="studentEmptyTopicsSub" class="text-sm text-slate-500">Как только преподаватель загрузит задание, оно сразу появится здесь.</p>
         </div>
       </div>
     </section>
@@ -193,105 +278,132 @@
       <!-- Шапка кабинета -->
       <div class="bg-graphite text-white rounded-2xl p-5 mb-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Управление порталом</p>
+          <p class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Управление учебным порталом</p>
           <h2 class="text-xl font-bold">Кабинет преподавателя</h2>
+          <p class="text-sm text-amber-200/95 font-medium mt-0.5">Дудорова Римма Юриковна</p>
         </div>
-        <button id="teacherLogoutBtn" type="button" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white/10 hover:bg-red-500/30 text-sm font-semibold transition border border-white/10">
-          Выйти
+        <button id="teacherLogoutBtn" type="button" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-red-500/30 text-sm font-semibold transition border border-white/10">
+          Выйти из кабинета
         </button>
       </div>
 
-      <!-- Вкладки -->
+      <!-- Вкладки кабинета: Задания, Группы и QR, Настройки -->
       <div class="flex gap-2 overflow-x-auto pb-2 mb-5">
-        <button data-tab="add" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          + Добавить задание
+        <button data-tab="topics" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+          Задания <span id="tabTopicsBadge" class="ml-1 px-2 py-0.5 rounded-full text-xs">0</span>
         </button>
         <button data-tab="groups" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          Группы <span id="tabGroupsBadge" class="ml-1 px-2 py-0.5 rounded-full text-xs">0</span>
-        </button>
-        <button data-tab="topics" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-          Все темы <span id="tabTopicsBadge" class="ml-1 px-2 py-0.5 rounded-full text-xs">0</span>
+          Группы и QR <span id="tabGroupsBadge" class="ml-1 px-2 py-0.5 rounded-full text-xs">0</span>
         </button>
         <button data-tab="settings" class="teacher-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition">
           Настройки
         </button>
       </div>
 
-      <!-- ВКЛАДКА 1: ДОБАВИТЬ / РЕДАКТИРОВАТЬ ЗАДАНИЕ -->
-      <div id="tabAdd" class="bg-white rounded-2xl border border-warmborder p-5 sm:p-6 shadow-sm">
-        <div class="flex items-center justify-between mb-4">
-          <h3 id="topicFormHeading" class="text-lg font-bold text-navy">Новое задание</h3>
-          <button id="cancelEditTopicBtn" type="button" class="hidden text-xs font-semibold text-red-600 hover:underline">
-            Отменить редактирование
+      <!-- ВКЛАДКА 1: ЗАДАНИЯ (ФОРМА + СПИСОК) -->
+      <div id="tabTopics" class="space-y-6">
+        <!-- Форма добавления / редактирования -->
+        <div class="bg-white rounded-2xl border border-warmborder p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="topicFormHeading" class="text-lg font-bold text-navy">Новое задание</h3>
+            <button id="cancelEditTopicBtn" type="button" class="hidden text-xs font-semibold text-red-600 hover:underline">
+              Отменить редактирование
+            </button>
+          </div>
+
+          <form id="topicForm" class="space-y-4">
+            <input id="editTopicId" type="hidden" />
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Название темы *</label>
+              <input id="topicTitleInput" type="text" required placeholder="Например: Реформы Петра I" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Описание или инструкция к заданию (необязательно)</label>
+              <textarea id="topicDescInput" rows="2" placeholder="Например: Сдать до пятницы, ответить на вопросы 1–3 в тетради" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy resize-y"></textarea>
+            </div>
+
+            <!-- Выбор групп чекбоксами -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-sm font-semibold text-slate-700">Для каких групп *</label>
+                <button id="selectAllGroupsBtn" type="button" class="text-xs font-semibold text-accent hover:underline">
+                  Выбрать все
+                </button>
+              </div>
+              <div id="topicGroupsCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 rounded-xl bg-warmbg border border-warmborder max-h-44 overflow-y-auto"></div>
+              <p id="topicGroupsEmptyWarn" class="hidden text-xs text-amber-700 mt-1.5">
+                Сначала добавьте хотя бы одну группу во вкладке «Группы и QR».
+              </p>
+              <p id="topicGroupsError" class="hidden text-xs text-red-600 mt-1.5">
+                Выберите хотя бы одну группу.
+              </p>
+            </div>
+
+            <!-- Загрузка фото -->
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Фотография задания</label>
+              <label for="topicPhotoInput" class="flex flex-col items-center justify-center p-5 rounded-xl border-2 border-dashed border-slate-300 bg-warmbg hover:border-navy cursor-pointer transition text-center">
+                <svg class="w-8 h-8 text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="text-sm font-semibold text-navy">Выбрать фото из галереи или снять на камеру</span>
+                <span class="text-xs text-slate-500 mt-1">Автоматическое сжатие до 700 КБ для быстрой загрузки</span>
+                <input id="topicPhotoInput" type="file" accept="image/*" class="hidden" />
+              </label>
+
+              <!-- Индикатор сжатия -->
+              <div id="photoCompressSpinner" class="hidden mt-3 flex items-center gap-2 text-xs font-semibold text-navy">
+                <div class="w-4 h-4 border-2 border-slate-300 border-t-navy rounded-full animate-spin"></div>
+                <span>Сжимаем фото...</span>
+              </div>
+
+              <!-- Превью выбранного фото -->
+              <div id="photoPreviewBox" class="hidden mt-3 relative inline-block">
+                <img id="photoPreviewImg" src="" alt="Превью задания" class="max-h-56 rounded-xl border border-warmborder shadow-sm" />
+                <p id="photoSizeLabel" class="text-xs text-slate-500 mt-1.5"></p>
+                <button id="removePhotoBtn" type="button" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 hover:bg-red-600 text-white font-bold flex items-center justify-center transition" title="Убрать фото">
+                  ×
+                </button>
+              </div>
+            </div>
+
+            <button id="saveTopicBtn" type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition shadow-sm">
+              Опубликовать задание
+            </button>
+          </form>
+        </div>
+
+        <!-- Список опубликованных заданий -->
+        <div>
+          <h3 class="text-base font-bold text-navy mb-3">Опубликованные задания</h3>
+          <div id="teacherTopicsList" class="space-y-3"></div>
+          <div id="teacherEmptyTopics" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+            Задания ещё не добавлены.
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 2: ГРУППЫ И QR -->
+      <div id="tabGroups" class="hidden space-y-4">
+        <!-- Общий QR-код портала -->
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <div>
+            <h3 class="font-bold text-navy text-base">Общий QR-код портала</h3>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Ведёт на главную страницу выбора групп — удобно распечатать и повесить на стенде в аудитории.
+            </p>
+          </div>
+          <button id="portalQrBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold transition shrink-0">
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3v4h-3v-4zm4-3h3v3h-3v-3zm0 5h3v2h-3v-2zm-4-5h2v2h-2v-2z" />
+            </svg>
+            Общий QR-код портала
           </button>
         </div>
 
-        <form id="topicForm" class="space-y-4">
-          <input id="editTopicId" type="hidden" />
-
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Название темы *</label>
-            <input id="topicTitleInput" type="text" required placeholder="Например: Реформы Петра I" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
-          </div>
-
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Комментарий или срок сдачи (необязательно)</label>
-            <textarea id="topicDescInput" rows="2" placeholder="Например: Сдать до пятницы, ответить на вопросы 1–3 в тетради" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy resize-y"></textarea>
-          </div>
-
-          <!-- Выбор групп -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="text-sm font-semibold text-slate-700">Для каких групп *</label>
-              <button id="selectAllGroupsBtn" type="button" class="text-xs font-semibold text-accent hover:underline">
-                Выбрать все
-              </button>
-            </div>
-            <div id="topicGroupsCheckboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 rounded-xl bg-warmbg border border-warmborder max-h-44 overflow-y-auto"></div>
-            <p id="topicGroupsEmptyWarn" class="hidden text-xs text-amber-700 mt-1.5">
-              Сначала добавьте хотя бы одну группу во вкладке «Группы».
-            </p>
-            <p id="topicGroupsError" class="hidden text-xs text-red-600 mt-1.5">
-              Выберите хотя бы одну группу.
-            </p>
-          </div>
-
-          <!-- Загрузка фото -->
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Фотография задания</label>
-            <label for="topicPhotoInput" class="flex flex-col items-center justify-center p-5 rounded-xl border-2 border-dashed border-slate-300 bg-warmbg hover:border-navy cursor-pointer transition text-center">
-              <svg class="w-8 h-8 text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span class="text-sm font-semibold text-navy">Нажмите, чтобы выбрать фото или снять на камеру</span>
-              <span class="text-xs text-slate-500 mt-1">Автоматическое сжатие до 750 КБ для быстрой загрузки</span>
-              <input id="topicPhotoInput" type="file" accept="image/*" class="hidden" />
-            </label>
-
-            <!-- Индикатор сжатия -->
-            <div id="photoCompressSpinner" class="hidden mt-3 flex items-center gap-2 text-xs font-semibold text-navy">
-              <div class="w-4 h-4 border-2 border-slate-300 border-t-navy rounded-full animate-spin"></div>
-              <span>Сжимаем фото...</span>
-            </div>
-
-            <!-- Превью выбранного фото -->
-            <div id="photoPreviewBox" class="hidden mt-3 relative inline-block">
-              <img id="photoPreviewImg" src="" alt="Превью задания" class="max-h-56 rounded-xl border border-warmborder shadow-sm" />
-              <p id="photoSizeLabel" class="text-xs text-slate-500 mt-1.5"></p>
-              <button id="removePhotoBtn" type="button" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/70 hover:bg-red-600 text-white font-bold flex items-center justify-center transition" title="Убрать фото">
-                ×
-              </button>
-            </div>
-          </div>
-
-          <button id="saveTopicBtn" type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition shadow-sm">
-            Опубликовать задание
-          </button>
-        </form>
-      </div>
-
-      <!-- ВКЛАДКА 2: ГРУППЫ -->
-      <div id="tabGroups" class="hidden space-y-4">
+        <!-- Форма добавления группы -->
         <form id="addGroupForm" class="bg-white rounded-2xl border border-warmborder p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row gap-3">
           <input id="newGroupNameInput" type="text" required placeholder="Название новой группы (например: Группа 101)" class="flex-1 px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
           <button type="submit" class="px-6 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm transition shrink-0">
@@ -299,26 +411,19 @@
           </button>
         </form>
 
+        <!-- Список групп -->
         <div id="teacherGroupsList" class="space-y-3"></div>
         <div id="teacherEmptyGroups" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
           Список групп пуст. Добавьте первую группу выше.
         </div>
       </div>
 
-      <!-- ВКЛАДКА 3: ВСЕ ТЕМЫ -->
-      <div id="tabTopics" class="hidden space-y-3">
-        <div id="teacherTopicsList" class="space-y-3"></div>
-        <div id="teacherEmptyTopics" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-          Задания ещё не добавлены.
-        </div>
-      </div>
-
-      <!-- ВКЛАДКА 4: НАСТРОЙКИ -->
+      <!-- ВКЛАДКА 3: НАСТРОЙКИ -->
       <div id="tabSettings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Смена пароля -->
         <div class="bg-white rounded-2xl border border-warmborder p-5 shadow-sm">
           <h3 class="font-bold text-navy text-base mb-1">Пароль кабинета преподавателя</h3>
-          <p class="text-xs text-slate-500 mb-4">Новый пароль сохранится в базе данных Firebase.</p>
+          <p class="text-xs text-slate-500 mb-4">Новый пароль сохраняется в базе данных Firebase (документ settings/portal).</p>
           <form id="changePasswordForm" class="space-y-3">
             <input id="newPasswordInput" type="text" required minlength="3" maxlength="24" placeholder="Введите новый пароль" class="w-full px-4 py-3 rounded-xl bg-warmbg border border-warmborder text-sm focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy" />
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold transition">
@@ -331,7 +436,7 @@
         <div class="bg-white rounded-2xl border border-warmborder p-5 shadow-sm">
           <h3 class="font-bold text-navy text-base mb-1">Загрузить демо-данные</h3>
           <p class="text-xs text-slate-500 mb-4">
-            Создаст 3 группы (101, 204, 312) и 3 примера тем по истории России с готовыми карточками-заданиями, чтобы сразу показать работающий сайт.
+            Создаст 3 учебные группы (101, 204, 312) и 3 примера тем по истории России с готовыми карточками-заданиями, чтобы сразу показать портал в действии.
           </p>
           <button id="loadDemoBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300 text-sm font-semibold transition">
             Загрузить демо-данные
@@ -342,11 +447,66 @@
   </main>
 
   <!-- ==================== ПОДВАЛ ==================== -->
-  <footer class="border-t border-warmborder bg-white/70 py-4 mt-8">
+  <footer class="border-t border-warmborder bg-white/80 py-4 mt-8">
     <div class="max-w-5xl mx-auto px-4 text-center text-xs text-slate-500">
-      Учебный портал по истории • НКТИ (г. Нижнекамск)
+      Учебный портал «История — НКТИ» (г. Нижнекамск) · Преподаватель: <span class="font-semibold text-navy">Дудорова Римма Юриковна</span>
     </div>
   </footer>
+
+  <!-- ==================== МОДАЛКА QR-КОДА ==================== -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-warmborder animate-fade-in max-h-[95vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">Быстрый доступ по QR-коду</span>
+          <h3 id="qrModalTitle" class="font-bold text-lg text-navy leading-snug"></h3>
+        </div>
+        <button id="closeQrModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 shrink-0">✕</button>
+      </div>
+
+      <!-- Крупный QR-код -->
+      <div class="bg-warmbg border border-warmborder rounded-2xl p-5 flex flex-col items-center text-center mb-4">
+        <div id="qrCanvasHost" class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 inline-block"></div>
+        <p class="text-xs font-semibold text-navy mt-3">Преподаватель: Дудорова Римма Юриковна</p>
+        <p id="qrModalUrl" class="text-[11px] text-slate-500 break-all mt-1 max-w-full"></p>
+      </div>
+
+      <!-- Кнопки действий -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="downloadQrPngBtn" type="button" class="px-4 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          Скачать (PNG)
+        </button>
+        <button id="printQrBtn" type="button" class="px-4 py-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-navy border border-amber-300 text-sm font-semibold transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Распечатать
+        </button>
+      </div>
+      <button id="copyQrUrlBtn" type="button" class="w-full mt-2.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-sm font-semibold transition">
+        Скопировать ссылку
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ЛИСТ А4 ДЛЯ ПЕЧАТИ QR-КОДА ==================== -->
+  <div id="printQrSheet">
+    <p style="font-size: 16px; letter-spacing: 1px; text-transform: uppercase; color: #64748B; margin-bottom: 8px;">
+      НКТИ · г. Нижнекамск · Учебный портал по истории
+    </p>
+    <h1 id="printQrTitle" style="font-size: 32px; font-weight: 800; color: #1B2A4A; margin-bottom: 24px;"></h1>
+    <img id="printQrImg" src="" alt="QR-код" style="width: 340px; height: 340px; border: 2px solid #E5E0D5; border-radius: 16px; padding: 12px; background: #FFFFFF;" />
+    <p style="font-size: 18px; font-weight: 600; color: #1B2A4A; margin-top: 24px;">
+      Наведите камеру телефона, чтобы открыть задания
+    </p>
+    <p style="font-size: 16px; color: #475569; margin-top: 10px;">
+      Преподаватель: <strong>Дудорова Римма Юриковна</strong>
+    </p>
+    <p id="printQrUrl" style="font-size: 12px; color: #94A3B8; margin-top: 18px; word-break: break-all;"></p>
+  </div>
 
   <!-- ==================== МОДАЛКА ВХОДА ПРЕПОДАВАТЕЛЯ ==================== -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -385,7 +545,6 @@
 
   <!-- ==================== ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО (ЛАЙТБОКС) ==================== -->
   <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/92 flex flex-col">
-    <!-- Верхняя панель -->
     <div class="flex items-center justify-between gap-2 px-4 py-3 bg-black/50 text-white border-b border-white/10">
       <p id="lightboxTitle" class="text-sm font-semibold truncate"></p>
       <div class="flex items-center gap-2 shrink-0">
@@ -399,7 +558,6 @@
       </div>
     </div>
 
-    <!-- Область картинки -->
     <div class="flex-1 overflow-auto flex items-center justify-center p-4">
       <img id="lightboxImg" src="" alt="Фото задания" class="max-h-full max-w-full object-contain rounded-lg transition-transform duration-150 origin-center" />
     </div>
@@ -422,7 +580,7 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Прямая конфигурация Firebase пользователя (без __firebase_config)
+    // Прямая конфигурация Firebase Firestore (без анонимной авторизации)
     const firebaseConfig = {
       apiKey: "AIzaSyBHLg7KQ-NDbV6mDLolQ3TE05LveY-Uf5Y",
       authDomain: "college-75aa7.firebaseapp.com",
@@ -432,20 +590,19 @@
       appId: "1:933503858869:web:9609614324be05f6e826fc"
     };
 
-    // Инициализация Firebase и Firestore (без Authentication)
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Корневые коллекции Firestore
+    // Коллекции Firestore
     const groupsCol = collection(db, "groups");
     const topicsCol = collection(db, "topics");
-    const teacherSettingsDoc = doc(db, "settings", "teacher");
+    const portalSettingsDoc = doc(db, "settings", "portal");
 
     // Состояние приложения
     const state = {
       mode: "student", // 'student' | 'teacher'
       teacherAuth: false,
-      teacherTab: "add", // 'add' | 'groups' | 'topics' | 'settings'
+      teacherTab: "topics", // 'topics' | 'groups' | 'settings'
       teacherPassword: "1234",
       selectedGroupId: null,
       groups: [],
@@ -453,6 +610,7 @@
       draftImageBase64: "",
       lightboxZoom: 1,
       confirmCallback: null,
+      activeQr: { title: "", url: "" },
     };
 
     // ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
@@ -468,12 +626,23 @@
 
     function formatDate(ts) {
       if (!ts) return "";
-      const d = new Date(ts);
-      return d.toLocaleDateString("ru-RU", {
+      return new Date(ts).toLocaleDateString("ru-RU", {
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
       });
+    }
+
+    function setDbStatus(status) {
+      const desktop = document.getElementById("dbStatusBadge");
+      const mobile = document.getElementById("dbStatusBadgeMobile");
+      if (status === "online") {
+        desktop.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Подключено</span>`;
+        mobile.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Онлайн</span>`;
+      } else if (status === "error") {
+        desktop.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span><span>Ошибка БД</span>`;
+        mobile.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span><span>Ошибка</span>`;
+      }
     }
 
     function showToast(message, type = "success") {
@@ -497,19 +666,20 @@
 
     function showFirestoreError(err) {
       console.error("Firestore error:", err);
+      setDbStatus("error");
       const banner = document.getElementById("firestoreErrorBanner");
       const text = document.getElementById("firestoreErrorText");
       if (err && err.code === "permission-denied") {
         text.textContent =
-          "Нет прав на чтение или запись (permission-denied). Проверьте вкладку Rules в Firebase Firestore — возможно, истёк срок тестового режима.";
+          "Нет прав на чтение или запись (permission-denied). Проверьте вкладку Rules в Firebase Firestore.";
       } else {
         text.textContent =
-          "Не удалось связаться с базой данных Firebase. Проверьте подключение к интернету и настройки Firestore.";
+          "Не удалось связаться с базой данных Firebase. Проверьте интернет-соединение и настройки Firestore.";
       }
       banner.classList.remove("hidden");
     }
 
-    function copyText(text) {
+    function copyText(text, successMsg = "Ссылка скопирована!") {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.style.position = "fixed";
@@ -518,11 +688,24 @@
       ta.select();
       try {
         document.execCommand("copy");
-        showToast("Ссылка скопирована! Отправьте её старосте.");
+        showToast(successMsg);
       } catch {
         showToast("Не удалось скопировать ссылку", "error");
       }
       document.body.removeChild(ta);
+    }
+
+    function getBaseUrl() {
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.hash = "";
+      return url.toString();
+    }
+
+    function getGroupUrl(groupId) {
+      const url = new URL(getBaseUrl());
+      if (groupId) url.searchParams.set("group", groupId);
+      return url.toString();
     }
 
     function openConfirm(title, message, onOk) {
@@ -533,9 +716,8 @@
     }
 
     /**
-     * Сжатие изображения через Canvas API:
-     * - длинная сторона до 1200px
-     * - JPEG качество 0.72 с адаптивным снижением, чтобы base64 был < 750 КБ
+     * Клиентское сжатие фото через Canvas API:
+     * макс. сторона 1280px, JPEG 0.72, контроль размера < 700 КБ
      */
     function compressImage(file) {
       return new Promise((resolve, reject) => {
@@ -543,7 +725,7 @@
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const maxSide = 1200;
+            const maxSide = 1280;
             let { width, height } = img;
             if (width > maxSide || height > maxSide) {
               if (width >= height) {
@@ -565,10 +747,9 @@
 
             let quality = 0.72;
             let dataUrl = canvas.toDataURL("image/jpeg", quality);
-            const maxBytes = 750 * 1024;
+            const maxChars = 700 * 1024 * 1.33; // ~700 КБ в бинарном виде
 
-            // Адаптивно снижаем качество, если размер больше 750 КБ
-            while (dataUrl.length > maxBytes && quality > 0.25) {
+            while (dataUrl.length > maxChars && quality > 0.25) {
               quality = Math.max(0.25, quality - 0.1);
               dataUrl = canvas.toDataURL("image/jpeg", quality);
             }
@@ -584,7 +765,7 @@
       });
     }
 
-    /** Генерация аккуратной демо-карточки задания на Canvas */
+    /** Генерация демо-карточки задания на Canvas */
     function generateDemoCard(title, tasks) {
       const canvas = document.createElement("canvas");
       canvas.width = 800;
@@ -637,7 +818,7 @@
 
       ctx.fillStyle = "#64748B";
       ctx.font = "italic 16px Inter, sans-serif";
-      ctx.fillText("Выполнить письменно в тетради к следующему занятию.", 70, 910);
+      ctx.fillText("Преподаватель: Дудорова Римма Юриковна", 70, 910);
 
       return canvas.toDataURL("image/jpeg", 0.72);
     }
@@ -659,6 +840,135 @@
       return lines;
     }
 
+    // ==================== ГЕНЕРАТОР QR-КОДОВ ====================
+
+    function openQrModal(title, url) {
+      state.activeQr = { title, url };
+      document.getElementById("qrModalTitle").textContent = title;
+      document.getElementById("qrModalUrl").textContent = url;
+
+      const host = document.getElementById("qrCanvasHost");
+      host.innerHTML = "";
+
+      if (typeof window.QRCode === "undefined") {
+        host.innerHTML = `<p class="text-xs text-red-600 p-4">Библиотека QR-кода не загрузилась. Проверьте интернет.</p>`;
+      } else {
+        new window.QRCode(host, {
+          text: url,
+          width: 240,
+          height: 240,
+          colorDark: "#1B2A4A",
+          colorLight: "#FFFFFF",
+          correctLevel: window.QRCode.CorrectLevel.M,
+        });
+      }
+
+      document.getElementById("qrModal").classList.remove("hidden");
+    }
+
+    function getQrDataUrl() {
+      const host = document.getElementById("qrCanvasHost");
+      const canvas = host.querySelector("canvas");
+      if (canvas) return canvas.toDataURL("image/png");
+      const img = host.querySelector("img");
+      if (img && img.src) return img.src;
+      return null;
+    }
+
+    /** Формирует красивую карточку-постер на Canvas и скачивает PNG */
+    function downloadQrPosterPng() {
+      const qrSrc = getQrDataUrl();
+      if (!qrSrc) {
+        showToast("Не удалось сформировать QR-код", "error");
+        return;
+      }
+
+      const qrImg = new Image();
+      qrImg.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 900;
+        canvas.height = 1160;
+        const ctx = canvas.getContext("2d");
+
+        // Тёплый академический фон
+        ctx.fillStyle = "#F7F5F0";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Внутренняя белая карточка
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#1B2A4A";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(45, 45, canvas.width - 90, canvas.height - 90, 28);
+        ctx.fill();
+        ctx.stroke();
+
+        // Верхняя тёмно-синяя шапка постера
+        ctx.fillStyle = "#1B2A4A";
+        ctx.beginPath();
+        ctx.roundRect(45, 45, canvas.width - 90, 150, [24, 24, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = "#FCD34D";
+        ctx.font = "bold 24px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("НКТИ · г. Нижнекамск", canvas.width / 2, 108);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 34px Inter, sans-serif";
+        ctx.fillText("Учебный портал «История»", canvas.width / 2, 158);
+
+        // Название группы
+        ctx.fillStyle = "#1B2A4A";
+        ctx.font = "bold 42px Inter, sans-serif";
+        ctx.fillText(state.activeQr.title, canvas.width / 2, 275);
+
+        // Рамка под QR-код
+        const qrSize = 480;
+        const qrX = (canvas.width - qrSize) / 2;
+        const qrY = 325;
+        ctx.strokeStyle = "#E5E0D5";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(qrX - 20, qrY - 20, qrSize + 40, qrSize + 40);
+        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+
+        // Подпись под QR
+        ctx.fillStyle = "#1B2A4A";
+        ctx.font = "bold 26px Inter, sans-serif";
+        ctx.fillText("Наведите камеру телефона для доступа к заданиям", canvas.width / 2, 895);
+
+        ctx.fillStyle = "#B45309";
+        ctx.font = "600 24px Inter, sans-serif";
+        ctx.fillText("Преподаватель: Дудорова Римма Юриковна", canvas.width / 2, 955);
+
+        ctx.fillStyle = "#64748B";
+        ctx.font = "18px Inter, sans-serif";
+        const shortUrl = state.activeQr.url.length > 68 ? state.activeQr.url.slice(0, 68) + "…" : state.activeQr.url;
+        ctx.fillText(shortUrl, canvas.width / 2, 1020);
+
+        const link = document.createElement("a");
+        const safeName = state.activeQr.title.replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, "_");
+        link.download = `QR_${safeName}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("Карточка QR-кода сохранена в PNG");
+      };
+      qrImg.src = qrSrc;
+    }
+
+    /** Печать аккуратного листа А4 с QR-кодом */
+    function printQrA4() {
+      const qrSrc = getQrDataUrl();
+      if (!qrSrc) {
+        showToast("QR-код ещё не готов", "error");
+        return;
+      }
+      document.getElementById("printQrTitle").textContent = state.activeQr.title;
+      document.getElementById("printQrImg").src = qrSrc;
+      document.getElementById("printQrUrl").textContent = state.activeQr.url;
+      setTimeout(() => window.print(), 120);
+    }
+
     // ==================== ПОДПИСКА НА FIRESTORE ====================
 
     function startRealtimeSync() {
@@ -668,11 +978,11 @@
       const checkReady = () => {
         if (groupsReady && topicsReady) {
           document.getElementById("globalLoader").classList.add("hidden");
+          setDbStatus("online");
           renderApp();
         }
       };
 
-      // Группы
       onSnapshot(
         groupsCol,
         (snap) => {
@@ -690,7 +1000,6 @@
         }
       );
 
-      // Темы (от новых к старым)
       onSnapshot(
         topicsCol,
         (snap) => {
@@ -708,9 +1017,8 @@
         }
       );
 
-      // Пароль преподавателя
       onSnapshot(
-        teacherSettingsDoc,
+        portalSettingsDoc,
         (docSnap) => {
           if (docSnap.exists() && docSnap.data().password) {
             state.teacherPassword = String(docSnap.data().password);
@@ -718,10 +1026,10 @@
             state.teacherPassword = "1234";
           }
         },
-        (err) => console.warn("Не удалось прочитать настройки пароля:", err)
+        (err) => console.warn("Не удалось прочитать settings/portal:", err)
       );
 
-      // Читаем ?group=GROUP_ID из адресной строки
+      // Поддержка прямых ссылок ?group=ID
       const params = new URLSearchParams(window.location.search);
       const groupParam = params.get("group");
       if (groupParam) {
@@ -750,7 +1058,7 @@
       }
     }
 
-    // ---------- РЕЖИМ ДЛЯ СТАРОСТ ----------
+    // ---------- РЕЖИМ СТУДЕНТА ----------
     function renderStudentView() {
       const group = state.groups.find((g) => g.id === state.selectedGroupId);
       if (group) {
@@ -806,6 +1114,7 @@
 
     function selectGroup(groupId) {
       state.selectedGroupId = groupId;
+      document.getElementById("studentTopicSearch").value = "";
       const url = new URL(window.location.href);
       if (groupId) url.searchParams.set("group", groupId);
       else url.searchParams.delete("group");
@@ -816,20 +1125,37 @@
 
     function renderStudentGroupTopics(group) {
       document.getElementById("selectedGroupTitle").textContent = group.name;
-      const topics = state.topics.filter((t) => Array.isArray(t.groupIds) && t.groupIds.includes(group.id));
-      document.getElementById("selectedGroupCount").textContent = `Тем: ${topics.length}`;
+      const allGroupTopics = state.topics.filter((t) => Array.isArray(t.groupIds) && t.groupIds.includes(group.id));
+      const q = (document.getElementById("studentTopicSearch").value || "").trim().toLowerCase();
+
+      const filteredTopics = q
+        ? allGroupTopics.filter(
+            (t) =>
+              (t.title || "").toLowerCase().includes(q) ||
+              (t.description || "").toLowerCase().includes(q)
+          )
+        : allGroupTopics;
+
+      document.getElementById("selectedGroupCount").textContent =
+        q ? `Найдено: ${filteredTopics.length} из ${allGroupTopics.length}` : `Тем: ${allGroupTopics.length}`;
 
       const list = document.getElementById("studentTopicsList");
       const empty = document.getElementById("studentEmptyTopics");
 
-      if (topics.length === 0) {
+      if (filteredTopics.length === 0) {
         list.innerHTML = "";
+        document.getElementById("studentEmptyTopicsTitle").textContent = q
+          ? `По запросу «${q}» ничего не найдено`
+          : "Для этой группы тем пока нет";
+        document.getElementById("studentEmptyTopicsSub").textContent = q
+          ? "Попробуйте изменить слово для поиска."
+          : "Как только преподаватель загрузит задание, оно сразу появится здесь.";
         empty.classList.remove("hidden");
         return;
       }
       empty.classList.add("hidden");
 
-      list.innerHTML = topics
+      list.innerHTML = filteredTopics
         .map(
           (t) => `
           <article class="bg-white rounded-2xl border border-warmborder p-5 shadow-sm">
@@ -851,10 +1177,10 @@
                       <img src="${t.imageBase64}" alt="Фото задания" class="w-full max-h-80 object-cover group-hover:scale-[1.02] transition duration-200" />
                     </button>
                     <div class="flex flex-wrap items-center gap-3 mt-3">
-                      <button type="button" data-view-photo="${t.id}" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-semibold hover:bg-navy-dark transition">
+                      <button type="button" data-view-photo="${t.id}" class="px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-semibold hover:bg-navy-dark transition">
                         Открыть на весь экран
                       </button>
-                      <a href="${t.imageBase64}" download="zadanie_${t.id.slice(0, 6)}.jpg" class="px-4 py-2 rounded-xl bg-slate-100 text-navy text-xs font-semibold hover:bg-slate-200 transition">
+                      <a href="${t.imageBase64}" download="zadanie_${t.id.slice(0, 6)}.jpg" class="px-4 py-2.5 rounded-xl bg-slate-100 text-navy text-xs font-semibold hover:bg-slate-200 transition">
                         Скачать фото
                       </a>
                     </div>
@@ -890,9 +1216,8 @@
         }`;
       });
 
-      document.getElementById("tabAdd").classList.toggle("hidden", state.teacherTab !== "add");
-      document.getElementById("tabGroups").classList.toggle("hidden", state.teacherTab !== "groups");
       document.getElementById("tabTopics").classList.toggle("hidden", state.teacherTab !== "topics");
+      document.getElementById("tabGroups").classList.toggle("hidden", state.teacherTab !== "groups");
       document.getElementById("tabSettings").classList.toggle("hidden", state.teacherTab !== "settings");
 
       renderTopicFormGroups();
@@ -904,7 +1229,6 @@
       const box = document.getElementById("topicGroupsCheckboxes");
       const warn = document.getElementById("topicGroupsEmptyWarn");
 
-      // Сохраняем текущие отмеченные чекбоксы, если не переданы новые
       const currentChecked =
         preselectedIds ||
         Array.from(box.querySelectorAll("input:checked")).map((cb) => cb.value);
@@ -949,8 +1273,14 @@
                 <p class="text-xs text-slate-500">Заданий: ${count}</p>
               </div>
               <div class="flex flex-wrap gap-2">
+                <button type="button" data-qr-group="${g.id}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-navy text-xs font-semibold transition">
+                  <svg class="w-3.5 h-3.5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 3h3v4h-3v-4zm4-3h3v3h-3v-3zm0 5h3v2h-3v-2zm-4-5h2v2h-2v-2z" />
+                  </svg>
+                  QR-код
+                </button>
                 <button type="button" data-copy-link="${g.id}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-semibold transition">
-                  Скопировать ссылку для старосты
+                  Ссылка
                 </button>
                 <button type="button" data-del-group="${g.id}" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
                   Удалить
@@ -961,11 +1291,17 @@
         })
         .join("");
 
+      list.querySelectorAll("[data-qr-group]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-qr-group");
+          const g = state.groups.find((x) => x.id === id);
+          if (g) openQrModal(g.name, getGroupUrl(g.id));
+        });
+      });
+
       list.querySelectorAll("[data-copy-link]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const url = new URL(window.location.href);
-          url.searchParams.set("group", btn.getAttribute("data-copy-link"));
-          copyText(url.toString());
+          copyText(getGroupUrl(btn.getAttribute("data-copy-link")), "Прямая ссылка на группу скопирована!");
         });
       });
 
@@ -1061,7 +1397,7 @@
     function startEditTopic(topicId) {
       const t = state.topics.find((x) => x.id === topicId);
       if (!t) return;
-      state.teacherTab = "add";
+      state.teacherTab = "topics";
       document.getElementById("editTopicId").value = t.id;
       document.getElementById("topicTitleInput").value = t.title || "";
       document.getElementById("topicDescInput").value = t.description || "";
@@ -1177,13 +1513,32 @@
         renderApp();
       });
 
-      // Старосты: поиск, назад, ссылка
+      // Студенты: поиск групп, поиск тем, назад, QR, ссылка
       document.getElementById("studentGroupSearch").addEventListener("input", renderStudentGroupsGrid);
+      document.getElementById("studentTopicSearch").addEventListener("input", () => {
+        const group = state.groups.find((g) => g.id === state.selectedGroupId);
+        if (group) renderStudentGroupTopics(group);
+      });
       document.getElementById("backToGroupsBtn").addEventListener("click", () => selectGroup(null));
       document.getElementById("copyGroupLinkBtn").addEventListener("click", () => {
-        const url = new URL(window.location.href);
-        url.searchParams.set("group", state.selectedGroupId);
-        copyText(url.toString());
+        copyText(getGroupUrl(state.selectedGroupId), "Ссылка скопирована! Отправьте её одногруппникам.");
+      });
+      document.getElementById("studentGroupQrBtn").addEventListener("click", () => {
+        const group = state.groups.find((g) => g.id === state.selectedGroupId);
+        if (group) openQrModal(group.name, getGroupUrl(group.id));
+      });
+
+      // QR-модалка
+      document.getElementById("portalQrBtn").addEventListener("click", () => {
+        openQrModal("Все группы — История НКТИ", getBaseUrl());
+      });
+      document.getElementById("closeQrModal").addEventListener("click", () => {
+        document.getElementById("qrModal").classList.add("hidden");
+      });
+      document.getElementById("downloadQrPngBtn").addEventListener("click", downloadQrPosterPng);
+      document.getElementById("printQrBtn").addEventListener("click", printQrA4);
+      document.getElementById("copyQrUrlBtn").addEventListener("click", () => {
+        copyText(state.activeQr.url, "Ссылка скопирована!");
       });
 
       // Вкладки кабинета
@@ -1290,7 +1645,7 @@
         const pwd = input.value.trim();
         if (pwd.length < 3) return;
         try {
-          await setDoc(teacherSettingsDoc, { password: pwd }, { merge: true });
+          await setDoc(portalSettingsDoc, { password: pwd }, { merge: true });
           state.teacherPassword = pwd;
           input.value = "";
           showToast("Пароль успешно изменён");
@@ -1344,7 +1699,7 @@
             createdAt: now + 30,
           });
 
-          showToast("Демо-данные загружены! Можно показывать преподавателю.");
+          showToast("Демо-данные загружены!");
         } catch (err) {
           showFirestoreError(err);
         }
@@ -1374,8 +1729,11 @@
         applyLightboxZoom();
       });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !document.getElementById("lightboxModal").classList.contains("hidden")) {
-          closeLightbox();
+        if (e.key === "Escape") {
+          if (!document.getElementById("lightboxModal").classList.contains("hidden")) closeLightbox();
+          if (!document.getElementById("qrModal").classList.contains("hidden")) {
+            document.getElementById("qrModal").classList.add("hidden");
+          }
         }
       });
     }
